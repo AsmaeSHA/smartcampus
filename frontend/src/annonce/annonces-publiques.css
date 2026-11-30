@@ -1,0 +1,54 @@
+.annonces-publiques {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1.4rem;
+  background: #fff;
+  border: 1px solid rgba(22, 112, 82, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(4, 31, 23, 0.07);
+}
+
+.annonces-publiques header h2 {
+  margin: 0;
+  color: #0b4331;
+}
+
+.annonces-publiques header .eyebrow {
+  margin-bottom: 0.3rem;
+}
+
+.annonces-publiques-liste {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.annonce-publique {
+  padding: 1rem;
+  background: #f5faf7;
+  border-left: 4px solid #1f9467;
+  border-radius: 8px;
+}
+
+.annonce-publique h3 {
+  margin: 0;
+  color: #0b4331;
+}
+
+.annonce-publique p {
+  margin: 0.55rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.annonce-publique small {
+  color: #4a6156;
+}
+
+.annonces-publiques-erreur {
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1rem;
+  color: #991b1b;
+  background: #fee2e2;
+  border-radius: 8px;
+}

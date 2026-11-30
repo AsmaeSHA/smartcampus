@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import ma.ensakhouribga.smartcampus.espace.Espace;
@@ -51,7 +52,14 @@ public class Reservation {
     @Column(name = "cree_le", nullable = false, updatable = false)
     private LocalDateTime creeLe;
 
-    protected Reservation() {}
+    @Column(name = "modifie_le", nullable = false)
+    private LocalDateTime modifieLe;
+
+    @Column(name = "annulee_le")
+    private LocalDateTime annuleeLe;
+
+    protected Reservation() {
+    }
 
     public Reservation(Espace espace, User demandeur, LocalDateTime debut, LocalDateTime fin,
                        String justification) {
@@ -63,14 +71,43 @@ public class Reservation {
         this.statut = StatutReservation.EN_ATTENTE;
     }
 
+    public void confirmer() {
+        verifierEnAttente();
+        statut = StatutReservation.CONFIRMEE;
+    }
+
+    public void refuser() {
+        verifierEnAttente();
+        statut = StatutReservation.REFUSEE;
+    }
+
     public void annuler(String raison) {
-        this.statut = StatutReservation.ANNULEE;
-        this.raisonAnnulation = raison;
+        if (statut != StatutReservation.EN_ATTENTE && statut != StatutReservation.CONFIRMEE) {
+            throw new ReservationInvalideException("Cette réservation ne peut plus être annulée");
+        }
+        statut = StatutReservation.ANNULEE;
+        raisonAnnulation = raison;
+        annuleeLe = LocalDateTime.now();
+    }
+
+    private void verifierEnAttente() {
+        if (statut != StatutReservation.EN_ATTENTE) {
+            throw new ReservationInvalideException("Cette demande a déjà été traitée");
+        }
     }
 
     @PrePersist
     void avantCreation() {
-        if (creeLe == null) creeLe = LocalDateTime.now();
+        LocalDateTime maintenant = LocalDateTime.now();
+        if (creeLe == null) {
+            creeLe = maintenant;
+        }
+        modifieLe = maintenant;
+    }
+
+    @PreUpdate
+    void avantModification() {
+        modifieLe = LocalDateTime.now();
     }
 
     public Long getId() { return id; }
@@ -82,4 +119,6 @@ public class Reservation {
     public StatutReservation getStatut() { return statut; }
     public String getRaisonAnnulation() { return raisonAnnulation; }
     public LocalDateTime getCreeLe() { return creeLe; }
+    public LocalDateTime getModifieLe() { return modifieLe; }
+    public LocalDateTime getAnnuleeLe() { return annuleeLe; }
 }

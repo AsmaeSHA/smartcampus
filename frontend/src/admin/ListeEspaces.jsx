@@ -15,6 +15,7 @@ export const LIBELLES_TYPE = {
 
 const LIBELLES_STATUT = {
   ACTIVE: 'Active',
+  MAINTENANCE: 'En maintenance',
   ARCHIVE: 'Archivée',
 };
 
@@ -32,8 +33,10 @@ function libelleStatut(statut) {
 export default function ListeEspaces({
   onModifier,
   onArchive,
+  onChangerStatut,
   actualisation = 0,
   archivageId = null,
+  changementStatutId = null,
   onNonConnecte,
   rechargement = 0,
 }) {
@@ -242,6 +245,7 @@ export default function ListeEspaces({
             <tbody>
               {visibles.map((espace) => {
                 const actif = espace.statut === 'ACTIVE';
+                const archivable = espace.statut !== 'ARCHIVE';
 
                 return (
                   <tr key={espace.id ?? espace.code}>
@@ -288,7 +292,7 @@ export default function ListeEspaces({
                           </button>
                         )}
 
-                        {actif && onArchive && (
+                        {archivable && onArchive && (
                           <button
                             type="button"
                             className="bouton-ligne danger"
@@ -298,6 +302,22 @@ export default function ListeEspaces({
                             {archivageId === espace.id
                               ? 'Archivage…'
                               : 'Archiver'}
+                          </button>
+                        )}
+
+                        {(actif || espace.statut === 'MAINTENANCE') && onChangerStatut && (
+                          <button
+                            type="button"
+                            className="bouton-ligne"
+                            disabled={archivageId === espace.id || changementStatutId === espace.id}
+                            onClick={() => onChangerStatut(
+                              espace,
+                              actif ? 'MAINTENANCE' : 'ACTIVE'
+                            )}
+                          >
+                            {changementStatutId === espace.id
+                              ? 'Mise à jour…'
+                              : actif ? 'Mettre en maintenance' : 'Remettre en service'}
                           </button>
                         )}
                       </div>

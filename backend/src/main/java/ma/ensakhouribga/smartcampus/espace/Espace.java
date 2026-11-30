@@ -59,9 +59,23 @@ public class Espace {
     }
 
     public void archiver() {
-        if (statut == StatutEspace.ACTIVE) {
+        if (statut != StatutEspace.ARCHIVE) {
             statut = StatutEspace.ARCHIVE;
         }
+    }
+
+    public void changerStatut(StatutEspace nouveauStatut) {
+        if (statut == StatutEspace.ARCHIVE) {
+            throw new EspaceArchiveException("Un espace archivé ne peut plus changer de statut");
+        }
+        if (nouveauStatut == null || nouveauStatut == StatutEspace.ARCHIVE) {
+            throw new StatutEspaceInvalideException("Le statut doit être ACTIVE ou MAINTENANCE");
+        }
+        statut = nouveauStatut;
+    }
+
+    public boolean estReservable() {
+        return statut == StatutEspace.ACTIVE;
     }
 
     @PrePersist

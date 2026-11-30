@@ -92,6 +92,8 @@ export default function App() {
         <main className="admin-main">
           <DetailsEspace
             id={correspondance[1]}
+            estAdmin={utilisateur.role === 'ADMINISTRATEUR'}
+            role={utilisateur.role}
             onRetour={retourAuxEspaces}
             onNonConnecte={() => setUtilisateur(null)}
             peutSignaler={utilisateur.role === 'ETUDIANT' || utilisateur.role === 'ENSEIGNANT'}

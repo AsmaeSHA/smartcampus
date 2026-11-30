@@ -20,6 +20,7 @@ import ma.ensakhouribga.smartcampus.espace.Espace;
 import ma.ensakhouribga.smartcampus.espace.EspaceRepository;
 import ma.ensakhouribga.smartcampus.espace.StatutEspace;
 import ma.ensakhouribga.smartcampus.espace.TypeEspace;
+import ma.ensakhouribga.smartcampus.blocage.BlocageRepository;
 import ma.ensakhouribga.smartcampus.evenement.ReservationCreeeEvent;
 import ma.ensakhouribga.smartcampus.user.Role;
 import ma.ensakhouribga.smartcampus.user.User;
@@ -30,8 +31,9 @@ import org.springframework.context.ApplicationEventPublisher;
 class ReservationServiceTest {
     private final ReservationRepository reservations = mock(ReservationRepository.class);
     private final EspaceRepository espaces = mock(EspaceRepository.class);
+    private final BlocageRepository blocages = mock(BlocageRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
-    private final ReservationService service = new ReservationService(reservations, espaces, events);
+    private final ReservationService service = new ReservationService(reservations, espaces, blocages, events);
     private final Espace espace = new Espace("S-101", "Salle 101", TypeEspace.SALLE_COURS);
     private final User etudiant = new User("etudiant@usms.ac.ma", "hash", "Sam", "Test", Role.ETUDIANT, true);
 

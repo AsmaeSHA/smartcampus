@@ -27,7 +27,7 @@ class EspaceSchemaUpdater {
                         """);
                 statement.execute("""
                         ALTER TABLE espaces ADD CONSTRAINT espaces_statut_check
-                        CHECK (statut IN ('ACTIVE', 'ARCHIVE'))
+                        CHECK (statut IN ('ACTIVE', 'MAINTENANCE', 'ARCHIVE'))
                         """);
             }
             return null;

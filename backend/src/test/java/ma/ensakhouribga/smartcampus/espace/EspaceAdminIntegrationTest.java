@@ -283,6 +283,77 @@ class EspaceAdminIntegrationTest {
     }
 
     @Test
+    void administrateurPasseUnEspaceEnMaintenancePuisLeRemetEnService() throws Exception {
+        Espace espace = espaces.saveAndFlush(new Espace("S212", "Salle maintenance", TypeEspace.SALLE_COURS));
+        String chemin = "/api/admin/espaces/" + espace.getId() + "/statut";
+        MockHttpSession sessionAdmin = connecter(ADMIN);
+
+        mvc.perform(patch(chemin).session(sessionAdmin)
+                        .contentType("application/json")
+                        .content("{\"statut\":\"MAINTENANCE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statut").value("MAINTENANCE"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                StatutEspace.MAINTENANCE, espaces.findById(espace.getId()).orElseThrow().getStatut());
+
+        mvc.perform(get("/api/espaces").session(sessionAdmin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].code").value(org.hamcrest.Matchers.hasItem("S212")));
+        mvc.perform(get("/api/espaces/" + espace.getId()).session(sessionAdmin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statut").value("MAINTENANCE"));
+
+        mvc.perform(patch(chemin).session(sessionAdmin)
+                        .contentType("application/json")
+                        .content("{\"statut\":\"ACTIVE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statut").value("ACTIVE"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                StatutEspace.ACTIVE, espaces.findById(espace.getId()).orElseThrow().getStatut());
+    }
+
+    @Test
+    void changementDeStatutEstReserveAAdminEtRefuseSurEspaceArchive() throws Exception {
+        Espace espace = espaces.saveAndFlush(new Espace("S213", "Salle protégée", TypeEspace.TERRAIN));
+        String chemin = "/api/admin/espaces/" + espace.getId() + "/statut";
+        String corps = "{\"statut\":\"MAINTENANCE\"}";
+
+        mvc.perform(patch(chemin).session(connecter(ETUDIANT))
+                        .contentType("application/json").content(corps))
+                .andExpect(status().isForbidden());
+        mvc.perform(patch(chemin).session(connecter(ENSEIGNANT))
+                        .contentType("application/json").content(corps))
+                .andExpect(status().isForbidden());
+        mvc.perform(patch(chemin).contentType("application/json").content(corps))
+                .andExpect(status().isUnauthorized());
+
+        espace.archiver();
+        espaces.saveAndFlush(espace);
+        mvc.perform(patch(chemin).session(connecter(ADMIN))
+                        .contentType("application/json").content(corps))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void requeteDeStatutInvalideEstRefusee() throws Exception {
+        Espace espace = espaces.saveAndFlush(new Espace("S214", "Salle", TypeEspace.TERRAIN));
+        String chemin = "/api/admin/espaces/" + espace.getId() + "/statut";
+
+        mvc.perform(patch(chemin).session(connecter(ADMIN))
+                        .contentType("application/json")
+                        .content("{\"statut\":\"ARCHIVE\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch(chemin).session(connecter(ADMIN))
+                        .contentType("application/json")
+                        .content("{\"statut\":\"INCONNU\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/admin/espaces/99999/statut").session(connecter(ADMIN))
+                        .contentType("application/json")
+                        .content("{\"statut\":\"ACTIVE\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void unEtudiantEtUnEnseignantPeuventConsulterLesEspaces() throws Exception {
         mvc.perform(get("/api/espaces").session(connecter(ETUDIANT)))
                 .andExpect(status().isOk());

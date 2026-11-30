@@ -1,6 +1,7 @@
 import CampusMap from './CampusMap.jsx';
 import LogoutButton from './LogoutButton.jsx';
 import Cloche from './Cloche.jsx';
+import AnnoncesPubliques from './annonce/AnnoncesPubliques.jsx';
 
 function Info({ label, value }) {
   return <div className="profil-info"><span>{label}</span><strong>{value || 'Non renseigné'}</strong></div>;
@@ -18,6 +19,7 @@ export default function AccueilEtudiant({ utilisateur, onChangerMotDePasse }) {
           <div><p className="eyebrow">ESPACE ÉTUDIANT</p><h1>Bienvenue, {utilisateur.prenom}</h1><p>Retrouvez ici votre profil étudiant et les repères de votre campus.</p></div>
           <div className="role-hero-map"><CampusMap /></div>
         </section>
+        <AnnoncesPubliques />
         <section className="role-content-grid">
           <article className="role-card profil-card">
             <div className="role-card-heading"><div><p className="eyebrow">VOTRE PROFIL</p><h2>Informations étudiantes</h2></div><span className="role-mark">É</span></div>

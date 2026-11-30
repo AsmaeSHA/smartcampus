@@ -27,6 +27,12 @@
   flex-wrap: wrap;
 }
 
+.fiche-hero-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
 .fiche-eyebrow {
   margin: 0 0 0.6rem;
   color: #8fe3b8;
@@ -238,6 +244,207 @@
   justify-items: start;
 }
 
+.fiche-blocages {
+  display: grid;
+  gap: 1rem;
+  padding: 1.4rem;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 32px rgba(10, 60, 40, 0.1);
+}
+
+.fiche-disponibilites {
+  display: grid;
+  gap: 1rem;
+  padding: 1.4rem;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 32px rgba(10, 60, 40, 0.1);
+}
+
+.fiche-disponibilites h2 {
+  margin: 0;
+  color: var(--vert-foret, #0b3d2e);
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.5rem;
+}
+
+.fiche-disponibilites-formulaire {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.8rem;
+}
+
+.fiche-disponibilites-formulaire label {
+  display: grid;
+  gap: 0.35rem;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.fiche-disponibilites-formulaire input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.fiche-disponibilites-formulaire button {
+  justify-self: start;
+}
+
+.fiche-disponibilites-liste,
+.fiche-blocages-previsualisation {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.fiche-disponibilites-liste h3,
+.fiche-blocages-previsualisation h3 {
+  margin: 0;
+  color: var(--vert-foret, #0b3d2e);
+  font-size: 1rem;
+}
+
+.fiche-disponibilite {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #c2410c;
+  border-radius: 10px;
+}
+
+.fiche-disponibilite small {
+  color: #64748b;
+}
+
+.fiche-blocages-previsualisation > p {
+  margin: 0;
+}
+
+.fiche-blocages-entete,
+.fiche-blocage,
+.fiche-blocage-titre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fiche-blocages-entete h2 {
+  margin: 0;
+  color: var(--vert-foret, #0b3d2e);
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.5rem;
+}
+
+.fiche-blocages-compteur,
+.fiche-blocage-etat {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  color: #475569;
+  background: #eef2f6;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.fiche-blocage-etat.actif {
+  color: #8a4b08;
+  background: #fff0cf;
+}
+
+.fiche-blocages-formulaire {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.8rem;
+}
+
+.fiche-blocages-formulaire label {
+  display: grid;
+  gap: 0.35rem;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.fiche-blocages-formulaire input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.fiche-blocages-motif {
+  grid-column: 1 / -1;
+}
+
+.fiche-blocages-formulaire .bouton-menthe {
+  justify-self: start;
+}
+
+.fiche-blocages-liste {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.fiche-blocage {
+  padding: 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.fiche-blocage-texte {
+  min-width: 0;
+}
+
+.fiche-blocage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fiche-blocage-texte p {
+  margin: 0.4rem 0;
+  color: #334155;
+}
+
+.fiche-blocage-texte small {
+  color: #64748b;
+}
+
+.fiche-blocages-message,
+.fiche-blocages-erreur,
+.fiche-blocages-vide {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+}
+
+.fiche-blocages-message {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.fiche-blocages-erreur {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.fiche-blocages-vide {
+  color: #64748b;
+  background: #f8fafc;
+}
+
 /* Apparition douce */
 @keyframes fiche-monte {
   from { opacity: 0; transform: translateY(12px); }
@@ -260,13 +467,12 @@
 
 @media (max-width: 640px) {
   .fiche-tuiles { grid-template-columns: 1fr; }
+  .fiche-blocages-formulaire { grid-template-columns: 1fr; }
+  .fiche-disponibilites-formulaire { grid-template-columns: 1fr; }
+  .fiche-blocages-motif { grid-column: auto; }
+  .fiche-blocage { align-items: flex-start; flex-direction: column; }
+  .fiche-blocage-actions { width: 100%; }
   .fiche-hero { padding: 2rem 1.25rem 0; }
   .fiche-contenu, .fiche-onglets { padding-left: 1rem; padding-right: 1rem; }
   .fiche-identite { padding: 1.25rem; }
-}
-/* Boutons du bandeau : disponibilités et signalement */
-.fiche-hero-actions {
-  display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
 }

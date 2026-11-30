@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './fiche-espace.css';
+import BlocagesEspace from './BlocagesEspace.jsx';
+import DisponibilitesEspace from './DisponibilitesEspace.jsx';
+import DemandesReservationsEspace from './DemandesReservationsEspace.jsx';
 import SignalerProbleme from '../signalements/SignalerProbleme.jsx';
 import DemanderReservation from '../reservations/DemanderReservation.jsx';
 
@@ -17,6 +20,8 @@ const LIBELLES_TYPE = {
 
 const LIBELLES_STATUT = {
   ACTIVE: 'Active',
+  MAINTENANCE: 'En maintenance',
+  ARCHIVE: 'Archivée',
   EN_MAINTENANCE: 'En maintenance',
   ARCHIVEE: 'Archivée',
 };
@@ -70,10 +75,20 @@ function ilYa(valeur) {
   return rtf.format(jours, 'day');
 }
 
-export default function DetailsEspace({ id, onRetour, onNonConnecte, onReservationCreee, peutSignaler = false, peutReserver = false }) {
+export default function DetailsEspace({
+  id,
+  onRetour,
+  onNonConnecte,
+  estAdmin = false,
+  role,
+  onReservationCreee,
+  peutSignaler = false,
+  peutReserver = false,
+}) {
   const [espace, setEspace] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+  const [bientot, setBientot] = useState(false);
   const [signalementOuvert, setSignalementOuvert] = useState(false);
   const [reservationOuverte, setReservationOuverte] = useState(false);
 
@@ -86,6 +101,7 @@ export default function DetailsEspace({ id, onRetour, onNonConnecte, onReservati
     async function chargerDetails() {
       setChargement(true);
       setErreur('');
+      setBientot(false);
       try {
         const res = await fetch(`/api/espaces/${id}`, { credentials: 'include' });
 
@@ -153,7 +169,14 @@ export default function DetailsEspace({ id, onRetour, onNonConnecte, onReservati
             <p className="fiche-sous-titre">{espace.nom} · {espace.code}</p>
           </div>
           <div className="fiche-hero-actions">
-            {peutReserver && actif && <button type="button" className="bouton-menthe" onClick={() => setReservationOuverte(true)}>Demander une réservation</button>}
+            <button type="button" className="bouton-menthe" onClick={() => setBientot((visible) => !visible)}>
+              Voir les disponibilités
+            </button>
+            {peutReserver && actif && (
+              <button type="button" className="bouton-menthe" onClick={() => setReservationOuverte(true)}>
+                Demander une réservation
+              </button>
+            )}
             {peutSignaler && (
               <button type="button" className="bouton-menthe" onClick={() => setSignalementOuvert(true)}>
                 Signaler un problème
@@ -171,12 +194,16 @@ export default function DetailsEspace({ id, onRetour, onNonConnecte, onReservati
       </header>
 
       <div className="fiche-contenu">
-        {reservationOuverte && <DemanderReservation espace={espace} onFermer={() => setReservationOuverte(false)} onCreee={onReservationCreee} />}
-
+        {reservationOuverte && (
+          <DemanderReservation
+            espace={espace}
+            onFermer={() => setReservationOuverte(false)}
+            onCreee={onReservationCreee}
+          />
+        )}
         {signalementOuvert && (
           <SignalerProbleme espace={espace} onFermer={() => setSignalementOuvert(false)} />
         )}
-
         <section className="fiche-identite" aria-label="Identité de l’espace">
           <span className="fiche-badge-type"><Icone taille={28}>{iconeType}</Icone></span>
           <div className="fiche-identite-texte">
@@ -228,6 +255,16 @@ export default function DetailsEspace({ id, onRetour, onNonConnecte, onReservati
             </span>
           </li>
         </ul>
+
+        {bientot && (
+          <DisponibilitesEspace espaceId={id} role={role} onNonConnecte={onNonConnecte} />
+        )}
+        {estAdmin && (
+          <>
+            <DemandesReservationsEspace espaceId={id} onNonConnecte={onNonConnecte} />
+            <BlocagesEspace espaceId={id} onNonConnecte={onNonConnecte} />
+          </>
+        )}
       </div>
     </div>
   );

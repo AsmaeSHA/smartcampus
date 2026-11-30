@@ -1,9 +1,12 @@
 package ma.ensakhouribga.smartcampus.reservation;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.DayOfWeek;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import ma.ensakhouribga.smartcampus.blocage.BlocageRepository;
 import ma.ensakhouribga.smartcampus.espace.Espace;
 import ma.ensakhouribga.smartcampus.espace.EspaceIntrouvableException;
 import ma.ensakhouribga.smartcampus.espace.EspaceRepository;
@@ -18,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ReservationService {
+
     private static final LocalTime OUVERTURE = LocalTime.of(8, 0);
     private static final LocalTime FERMETURE = LocalTime.of(20, 0);
     private static final List<StatutReservation> STATUTS_OCCUPANTS =
@@ -25,48 +29,55 @@ public class ReservationService {
 
     private final ReservationRepository reservations;
     private final EspaceRepository espaces;
+    private final BlocageRepository blocages;
     private final ApplicationEventPublisher evenements;
 
-    public ReservationService(ReservationRepository reservations, EspaceRepository espaces,
-                              ApplicationEventPublisher evenements) {
+    public ReservationService(
+            ReservationRepository reservations,
+            EspaceRepository espaces,
+            BlocageRepository blocages,
+            ApplicationEventPublisher evenements) {
         this.reservations = reservations;
         this.espaces = espaces;
+        this.blocages = blocages;
         this.evenements = evenements;
     }
 
-    /** SC-21/192 : demande d'un étudiant ou enseignant, conservée à l'état EN_ATTENTE. */
     @Transactional
     public ReservationResume creer(CreerReservationRequest demande, User demandeur) {
         if (demandeur.getRole() != Role.ETUDIANT && demandeur.getRole() != Role.ENSEIGNANT) {
-            throw new ReservationInvalideException("Seuls les étudiants et les enseignants peuvent réserver un espace");
+            throw new ReservationInvalideException(
+                    "Seuls les étudiants et les enseignants peuvent réserver un espace");
         }
         verifierCreneau(demande.debut(), demande.fin());
         String justification = demande.justification().trim();
-        if (justification.isEmpty()) throw new ReservationInvalideException("La justification est obligatoire");
+        if (justification.isEmpty()) {
+            throw new ReservationInvalideException("La justification est obligatoire");
+        }
 
-        // Le verrou sérialise les demandes concurrentes qui visent le même espace.
         Espace espace = espaces.verrouillerParId(demande.espaceId())
                 .orElseThrow(() -> new EspaceIntrouvableException("Cet espace n'existe pas"));
-        if (espace.getStatut() != StatutEspace.ACTIVE) {
-            throw new ReservationInvalideException("Cet espace n'est pas disponible à la réservation");
-        }
-        if (reservations.existeChevauchement(espace.getId(), STATUTS_OCCUPANTS, demande.debut(), demande.fin())) {
+        verifierEspaceReservable(espace);
+        verifierPeriodeNonBloquee(espace.getId(), demande.debut(), demande.fin());
+        if (reservations.existeChevauchement(
+                espace.getId(), STATUTS_OCCUPANTS, demande.debut(), demande.fin())) {
             throw new ReservationInvalideException("Cet espace est déjà réservé sur ce créneau");
         }
 
-        Reservation reservation = reservations.saveAndFlush(new Reservation(espace, demandeur,
-                demande.debut(), demande.fin(), justification));
-        evenements.publishEvent(new ReservationCreeeEvent(reservation.getId(), espace.getNom(), reservation.getDebut()));
+        Reservation reservation = reservations.saveAndFlush(new Reservation(
+                espace, demandeur, demande.debut(), demande.fin(), justification));
+        evenements.publishEvent(new ReservationCreeeEvent(
+                reservation.getId(), espace.getNom(), reservation.getDebut()));
         return ReservationResume.depuis(reservation);
     }
 
     @Transactional(readOnly = true)
     public List<ReservationResume> mesReservations(User demandeur) {
         return reservations.findByDemandeurIdOrderByCreeLeDesc(demandeur.getId()).stream()
-                .map(ReservationResume::depuis).toList();
+                .map(ReservationResume::depuis)
+                .toList();
     }
 
-    /** SC-24/119/121/123 : raison obligatoire et annulation au moins 24 heures avant le début. */
     @Transactional
     public ReservationResume annuler(Long reservationId, String raison, User demandeur) {
         Reservation reservation = reservations.findByIdAndDemandeurId(reservationId, demandeur.getId())
@@ -76,23 +87,115 @@ public class ReservationService {
             throw new ReservationInvalideException("Cette réservation ne peut plus être annulée");
         }
         if (LocalDateTime.now().isAfter(reservation.getDebut().minusHours(24))) {
-            throw new ReservationInvalideException("L'annulation doit être effectuée au moins 24 heures avant le début");
+            throw new ReservationInvalideException(
+                    "L'annulation doit être effectuée au moins 24 heures avant le début");
         }
         String motif = raison == null ? "" : raison.trim();
-        if (motif.isEmpty()) throw new ReservationInvalideException("La raison de l'annulation est obligatoire");
+        if (motif.isEmpty()) {
+            throw new ReservationInvalideException("La raison de l'annulation est obligatoire");
+        }
 
         reservation.annuler(motif);
-        Reservation enregistree = reservations.save(reservation);
-        evenements.publishEvent(new ReservationAnnuleeEvent(enregistree.getId(), demandeur.getId(),
-                enregistree.getEspace().getNom(), enregistree.getDebut(), false));
+        Reservation enregistree = reservations.saveAndFlush(reservation);
+        evenements.publishEvent(new ReservationAnnuleeEvent(
+                enregistree.getId(),
+                demandeur.getId(),
+                enregistree.getEspace().getNom(),
+                enregistree.getDebut(),
+                false));
         return ReservationResume.depuis(enregistree);
     }
 
-    private void verifierCreneau(LocalDateTime debut, LocalDateTime fin) {
-        if (debut.isBefore(LocalDateTime.now().plusHours(24))) {
-            throw new ReservationInvalideException("La réservation doit être demandée au moins 24 heures à l'avance");
+    @Transactional
+    public ReservationResume changerStatutAdmin(Long reservationId, StatutReservation nouveauStatut) {
+        if (nouveauStatut != StatutReservation.CONFIRMEE && nouveauStatut != StatutReservation.REFUSEE) {
+            throw new ReservationInvalideException("Le statut doit être CONFIRMEE ou REFUSEE");
         }
-        if (!fin.isAfter(debut)) throw new ReservationInvalideException("La fin doit être postérieure au début");
+        Reservation initiale = reservations.findById(reservationId)
+                .orElseThrow(ReservationIntrouvableException::new);
+        Espace espace = espaces.verrouillerParId(initiale.getEspace().getId())
+                .orElseThrow(() -> new EspaceIntrouvableException("Cet espace n'existe pas"));
+        Reservation reservation = reservations.trouverPourDecision(reservationId)
+                .orElseThrow(ReservationIntrouvableException::new);
+
+        if (nouveauStatut == StatutReservation.CONFIRMEE) {
+            verifierEspaceReservable(espace);
+            verifierPeriodeNonBloquee(espace.getId(), reservation.getDebut(), reservation.getFin());
+            if (reservations.existeAutreConfirmeeChevauchante(
+                    espace.getId(), reservationId, reservation.getDebut(), reservation.getFin())) {
+                throw new ReservationInvalideException(
+                        "Cette période chevauche une réservation déjà confirmée");
+            }
+            reservation.confirmer();
+        } else {
+            reservation.refuser();
+        }
+        return ReservationResume.depuis(reservations.saveAndFlush(reservation));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReservationResume> listerConfirmees(Long espaceId, LocalDateTime debut, LocalDateTime fin) {
+        verifierPeriode(debut, fin);
+        verifierEspaceExiste(espaceId);
+        return reservations.trouverConfirmeesChevauchant(espaceId, debut, fin).stream()
+                .map(ReservationResume::depuis)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReservationResume> listerDemandes(Long espaceId) {
+        verifierEspaceExiste(espaceId);
+        return reservations.findByEspaceIdAndStatutOrderByDebutAsc(espaceId, StatutReservation.EN_ATTENTE).stream()
+                .map(ReservationResume::depuis)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<DisponibiliteResume> disponibilites(Long espaceId, LocalDateTime debut, LocalDateTime fin) {
+        verifierPeriode(debut, fin);
+        Espace espace = espaces.findById(espaceId)
+                .orElseThrow(() -> new EspaceIntrouvableException("Cet espace n'existe pas"));
+
+        List<DisponibiliteResume> resultats = new ArrayList<>();
+        blocages.trouverActifsChevauchant(espaceId, debut, fin).forEach(blocage ->
+                resultats.add(new DisponibiliteResume(
+                        "BLOQUE", blocage.getDebut(), blocage.getFin(), blocage.getMotif())));
+        reservations.trouverConfirmeesChevauchant(espaceId, debut, fin).forEach(reservation ->
+                resultats.add(new DisponibiliteResume(
+                        "RESERVEE", reservation.getDebut(), reservation.getFin(), null)));
+        if (espace.getStatut() != StatutEspace.ACTIVE) {
+            resultats.add(new DisponibiliteResume(espace.getStatut().name(), debut, fin, null));
+        }
+        resultats.sort(Comparator.comparing(DisponibiliteResume::debut));
+        return resultats;
+    }
+
+    private void verifierEspaceExiste(Long espaceId) {
+        if (!espaces.existsById(espaceId)) {
+            throw new EspaceIntrouvableException("Cet espace n'existe pas");
+        }
+    }
+
+    private void verifierEspaceReservable(Espace espace) {
+        if (!espace.estReservable()) {
+            throw new ReservationInvalideException("Cet espace n'est pas disponible à la réservation");
+        }
+    }
+
+    private void verifierPeriodeNonBloquee(Long espaceId, LocalDateTime debut, LocalDateTime fin) {
+        if (blocages.existeBlocageActif(espaceId, debut, fin)) {
+            throw new ReservationInvalideException("Cette période est bloquée pour cet espace");
+        }
+    }
+
+    private void verifierCreneau(LocalDateTime debut, LocalDateTime fin) {
+        if (debut == null || fin == null || debut.isBefore(LocalDateTime.now().plusHours(24))) {
+            throw new ReservationInvalideException(
+                    "La réservation doit être demandée au moins 24 heures à l'avance");
+        }
+        if (!fin.isAfter(debut)) {
+            throw new ReservationInvalideException("La fin doit être postérieure au début");
+        }
         if (!debut.toLocalDate().equals(fin.toLocalDate())) {
             throw new ReservationInvalideException("Une réservation doit commencer et se terminer le même jour");
         }
@@ -101,6 +204,12 @@ public class ReservationService {
         }
         if (debut.toLocalTime().isBefore(OUVERTURE) || fin.toLocalTime().isAfter(FERMETURE)) {
             throw new ReservationInvalideException("Les réservations sont possibles entre 08:00 et 20:00");
+        }
+    }
+
+    private void verifierPeriode(LocalDateTime debut, LocalDateTime fin) {
+        if (debut == null || fin == null || !debut.isBefore(fin)) {
+            throw new ReservationInvalideException("La date de début doit précéder la date de fin");
         }
     }
 }
