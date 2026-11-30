@@ -1,0 +1,188 @@
+.annonces-admin {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.annonces-entete,
+.annonces-formulaire,
+.annonce-carte,
+.annonces-liste {
+  padding: 1.4rem;
+  background: #fff;
+  border: 1px solid var(--trait-doux, #e7efea);
+  border-radius: 12px;
+  box-shadow: var(--ombre, 0 8px 24px rgba(4, 31, 23, 0.07));
+}
+
+.annonces-entete h2,
+.annonces-liste h3 {
+  margin: 0;
+  color: var(--vert-foret, #0b4331);
+}
+
+.annonces-entete p:last-child {
+  margin: 0.5rem 0 0;
+  color: var(--texte-doux, #4a6156);
+}
+
+.annonces-formulaire {
+  display: grid;
+  gap: 1rem;
+}
+
+.annonces-formulaire label {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--texte, #0f261d);
+  font-weight: 600;
+}
+
+.annonces-formulaire input,
+.annonces-formulaire textarea,
+.annonces-formulaire select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.65rem 0.75rem;
+  color: var(--texte, #0f261d);
+  background: #fff;
+  border: 1px solid var(--trait, #d3e1d8);
+  border-radius: 7px;
+  font: inherit;
+}
+
+.annonces-formulaire textarea {
+  resize: vertical;
+}
+
+.annonces-formulaire-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.annonces-formulaire-actions,
+.annonce-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.annonces-formulaire-actions .bouton-secondaire,
+.annonce-actions .bouton-secondaire,
+.annonce-bouton-retirer {
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  border: 1px solid var(--trait, #d3e1d8);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.annonce-actions {
+  margin-top: 0.9rem;
+}
+
+.annonce-bouton-retirer {
+  color: #991b1b;
+  background: #fff;
+  border-color: #fecaca;
+}
+
+.annonce-bouton-retirer:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.annonce-bouton-retirer:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.annonces-formulaire-actions .bouton-menthe {
+  justify-self: start;
+}
+
+.annonces-liste {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.annonce-carte {
+  padding: 1rem;
+  box-shadow: none;
+}
+
+.annonce-carte-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.annonce-carte h4 {
+  margin: 0;
+  color: var(--vert-foret, #0b4331);
+  font-size: 1.05rem;
+}
+
+.annonce-etat {
+  flex: none;
+  padding: 0.25rem 0.65rem;
+  color: #166534;
+  background: #dcfce7;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.annonce-etat.inactive {
+  color: #64748b;
+  background: #eef2f6;
+}
+
+.annonce-contenu {
+  margin: 0.8rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.annonce-metadonnees {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  color: var(--texte-doux, #4a6156);
+  font-size: 0.82rem;
+}
+
+.annonces-message,
+.annonces-erreur,
+.annonces-vide {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+}
+
+.annonces-message {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.annonces-erreur {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.annonces-vide {
+  color: var(--texte-doux, #4a6156);
+  background: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .annonces-formulaire-range {
+    grid-template-columns: 1fr;
+  }
+
+  .annonce-carte-entete {
+    flex-direction: column;
+  }
+}

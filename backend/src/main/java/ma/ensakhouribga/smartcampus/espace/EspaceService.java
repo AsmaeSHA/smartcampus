@@ -4,8 +4,8 @@ package ma.ensakhouribga.smartcampus.espace;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
 import org.springframework.data.domain.Sort;
+import java.util.List;
 
 @Service
 public class EspaceService {
@@ -36,7 +36,10 @@ public class EspaceService {
 
     @Transactional(readOnly = true)
     public List<EspaceResume> lister() {
-        return espaces.findByStatut(StatutEspace.ACTIVE, Sort.by("code")).stream()
+        return espaces.findByStatutIn(
+                        List.of(StatutEspace.ACTIVE, StatutEspace.MAINTENANCE),
+                        Sort.by("code"))
+                .stream()
                 .map(EspaceResume::depuis)
                 .toList();
     }
@@ -79,6 +82,14 @@ public class EspaceService {
         }
 
         espace.archiver();
+        return EspaceResume.depuis(espaces.saveAndFlush(espace));
+    }
+
+    @Transactional
+    public EspaceResume changerStatut(Long id, StatutEspace nouveauStatut) {
+        Espace espace = espaces.findById(id)
+                .orElseThrow(() -> new EspaceIntrouvableException("Cet espace n'existe pas"));
+        espace.changerStatut(nouveauStatut);
         return EspaceResume.depuis(espaces.saveAndFlush(espace));
     }
 

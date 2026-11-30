@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './fiche-espace.css';
+import BlocagesEspace from './BlocagesEspace.jsx';
+import DisponibilitesEspace from './DisponibilitesEspace.jsx';
+import DemandesReservationsEspace from './DemandesReservationsEspace.jsx';
 
 // Fiche de salle (SC-15) : code, nom, type, état, dates, et accès aux disponibilités (SC-87).
 // Même habillage que la page d'administration. Chaque type d'espace a sa couleur et son icône.
@@ -15,8 +18,8 @@ const LIBELLES_TYPE = {
 
 const LIBELLES_STATUT = {
   ACTIVE: 'Active',
-  EN_MAINTENANCE: 'En maintenance',
-  ARCHIVEE: 'Archivée',
+  MAINTENANCE: 'En maintenance',
+  ARCHIVE: 'Archivée',
 };
 
 // Couleur principale et teinte claire de chaque type.
@@ -68,7 +71,7 @@ function ilYa(valeur) {
   return rtf.format(jours, 'day');
 }
 
-export default function DetailsEspace({ id, onRetour, onNonConnecte }) {
+export default function DetailsEspace({ id, onRetour, onNonConnecte, estAdmin = false, role }) {
   const [espace, setEspace] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
@@ -150,7 +153,7 @@ export default function DetailsEspace({ id, onRetour, onNonConnecte }) {
             <h1>Fiche de salle</h1>
             <p className="fiche-sous-titre">{espace.nom} · {espace.code}</p>
           </div>
-          <button type="button" className="bouton-menthe" onClick={() => setBientot(true)}>
+          <button type="button" className="bouton-menthe" onClick={() => setBientot((visible) => !visible)}>
             Voir les disponibilités
           </button>
         </div>
@@ -164,12 +167,6 @@ export default function DetailsEspace({ id, onRetour, onNonConnecte }) {
       </header>
 
       <div className="fiche-contenu">
-        {bientot && (
-          <p className="fiche-note" role="status">
-            Les disponibilités seront accessibles avec la fonctionnalité de réservation.
-          </p>
-        )}
-
         <section className="fiche-identite" aria-label="Identité de l’espace">
           <span className="fiche-badge-type"><Icone taille={28}>{iconeType}</Icone></span>
           <div className="fiche-identite-texte">
@@ -221,6 +218,16 @@ export default function DetailsEspace({ id, onRetour, onNonConnecte }) {
             </span>
           </li>
         </ul>
+
+        {bientot && (
+          <DisponibilitesEspace espaceId={id} role={role} onNonConnecte={onNonConnecte} />
+        )}
+        {estAdmin && (
+          <>
+            <DemandesReservationsEspace espaceId={id} onNonConnecte={onNonConnecte} />
+            <BlocagesEspace espaceId={id} onNonConnecte={onNonConnecte} />
+          </>
+        )}
       </div>
     </div>
   );

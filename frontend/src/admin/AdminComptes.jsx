@@ -6,6 +6,7 @@ import ModifierEspaceForm from './ModifierEspaceForm.jsx';
 import ListeEspaces from './ListeEspaces.jsx';
 import ImportComptes from './ImportComptes.jsx';
 import ListeComptes from './ListeComptes.jsx';
+import AdminAnnonces from './AdminAnnonces.jsx';
 import Panneau from './Panneau.jsx';
 import './admin.css';
 
@@ -31,12 +32,12 @@ export default function AdminComptes({ emailConnecte }) {
   const [espaceEnModification, setEspaceEnModification] = useState(null);
   const [actualisationEspaces, setActualisationEspaces] = useState(0);
   const [archivageId, setArchivageId] = useState(null);
+  const [changementStatutId, setChangementStatutId] = useState(null);
 
-  const [ongletActif, setOngletActif] = useState(() =>
-    new URLSearchParams(window.location.search).get('onglet') === 'comptes'
-      ? 'comptes'
-      : 'espaces'
-  );
+  const [ongletActif, setOngletActif] = useState(() => {
+    const onglet = new URLSearchParams(window.location.search).get('onglet');
+    return ['comptes', 'espaces', 'annonces'].includes(onglet) ? onglet : 'espaces';
+  });
 
   const charger = useCallback(async () => {
     setChargement(true);
@@ -119,6 +120,33 @@ export default function AdminComptes({ emailConnecte }) {
   function ouvrirModificationEspace(espace) {
     setEspaceEnModification(espace);
     setPanneau('modifier-espace');
+  }
+
+  async function changerStatutEspace(espace, statut) {
+    setChangementStatutId(espace.id);
+    setErreur('');
+    try {
+      const response = await fetch(`/api/admin/espaces/${espace.id}/statut`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ statut }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setErreur(data.message || 'Impossible de modifier le statut de cet espace.');
+        return;
+      }
+      setMessage(
+        data.statut === 'MAINTENANCE'
+          ? `L’espace ${data.code} est en maintenance.`
+          : `L’espace ${data.code} est remis en service.`
+      );
+      setActualisationEspaces((valeur) => valeur + 1);
+    } catch (error) {
+      setErreur('Le serveur ne répond pas. Vérifiez que le backend est démarré.');
+    } finally {
+      setChangementStatutId(null);
+    }
   }
 
   async function archiverEspace(espace) {
@@ -261,10 +289,12 @@ export default function AdminComptes({ emailConnecte }) {
         <div className="bandeau-contenu">
           <div>
             <p className="surtitre">Administration</p>
-            <h1>Gestion des comptes et des espaces</h1>
-            <p className="bandeau-texte">
-              {compteurs.TOUS} compte{compteurs.TOUS > 1 ? 's' : ''}
-            </p>
+            <h1>{ongletActif === 'annonces' ? 'Annonces du campus' : 'Gestion des comptes et des espaces'}</h1>
+            {ongletActif === 'comptes' && (
+              <p className="bandeau-texte">
+                {compteurs.TOUS} compte{compteurs.TOUS > 1 ? 's' : ''}
+              </p>
+            )}
           </div>
 
           <div className="bandeau-actions">
@@ -286,7 +316,7 @@ export default function AdminComptes({ emailConnecte }) {
                   Nouveau compte
                 </button>
               </>
-            ) : (
+            ) : ongletActif === 'espaces' ? (
               <button
                 type="button"
                 className="bouton-menthe"
@@ -294,7 +324,7 @@ export default function AdminComptes({ emailConnecte }) {
               >
                 Créer un espace
               </button>
-            )}
+            ) : null}
           </div>
         </div>
       </section>
@@ -315,6 +345,13 @@ export default function AdminComptes({ emailConnecte }) {
             onClick={() => changerOnglet('espaces')}
           >
             Gérer les espaces
+          </button>
+          <button
+            type="button"
+            className={ongletActif === 'annonces' ? 'bouton-menthe' : 'bouton-clair'}
+            onClick={() => changerOnglet('annonces')}
+          >
+            Annonces
           </button>
         </div>
 
@@ -425,11 +462,15 @@ export default function AdminComptes({ emailConnecte }) {
             <ListeEspaces
               onModifier={ouvrirModificationEspace}
               onArchive={archiverEspace}
+              onChangerStatut={changerStatutEspace}
               actualisation={actualisationEspaces}
               archivageId={archivageId}
+              changementStatutId={changementStatutId}
             />
           </div>
         )}
+
+        {ongletActif === 'annonces' && <AdminAnnonces />}
       </div>
 
       {panneau && (
