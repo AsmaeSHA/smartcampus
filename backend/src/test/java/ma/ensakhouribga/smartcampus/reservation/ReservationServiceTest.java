@@ -63,10 +63,31 @@ class ReservationServiceTest {
     }
 
     @Test
-    void refuseUnDelaiInferieurA24Heures() {
-        LocalDateTime debut = LocalDateTime.now().plusHours(23);
+    void refuseUnDelaiInferieurA8Heures() {
+        LocalDateTime debut = LocalDateTime.now().plusHours(7);
         assertThrows(ReservationInvalideException.class,
                 () -> service.creer(demande(debut, debut.plusHours(1), "Motif"), etudiant));
+    }
+
+    @Test
+    void accepteUneDemandeAPlusDe8HeuresMemeAMoinsDe24Heures() {
+        // R5 : 8 heures suffisent. On vise demain à 10h, en sautant le dimanche.
+        LocalDate demain = LocalDate.now().plusDays(1);
+        if (demain.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            demain = demain.plusDays(1);
+        }
+        LocalDateTime debut = demain.atTime(10, 0); // toujours au moins 10 heures plus tard
+        ReservationResume creee = service.creer(demande(debut, debut.plusHours(1), "Réunion de club"), etudiant);
+        assertEquals(StatutReservation.EN_ATTENTE, creee.statut());
+    }
+
+    @Test
+    void refuseUneDemandePlusDe30JoursALAvance() {
+        LocalDate lointain = LocalDate.now().plusDays(35).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
+        LocalDateTime debut = lointain.atTime(10, 0);
+        assertThrows(ReservationInvalideException.class,
+                () -> service.creer(demande(debut, debut.plusHours(1), "Motif"), etudiant));
+        verify(reservations, never()).saveAndFlush(any());
     }
 
     @Test

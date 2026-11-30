@@ -77,7 +77,7 @@ export default function DemanderReservation({ espace, onFermer, onCreee }) {
           <label>Début<input type="datetime-local" value={debut} onChange={e => setDebut(e.target.value)} required /></label>
           <label>Fin<input type="datetime-local" value={fin} onChange={e => setFin(e.target.value)} required /></label>
         </div>
-        <p className="reservation-aide">Réservation au moins 24 h à l’avance, du lundi au samedi, entre 08:00 et 20:00.</p>
+        <p className="reservation-aide">Réservation au moins 8 h et au plus 30 jours à l’avance, du lundi au samedi, entre 08:00 et 20:00.</p>
         <label>Justification<textarea value={justification} onChange={e => setJustification(e.target.value)} maxLength={1000} rows={4} required placeholder="Expliquez le motif de votre demande." /></label>
         {erreur && <p className="error" role="alert">{erreur}</p>}
         <button className="bouton-menthe" type="submit" disabled={envoi}>{envoi ? 'Envoi…' : 'Envoyer la demande'}</button>
