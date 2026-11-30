@@ -33,18 +33,21 @@ public class Reservation {
     @JoinColumn(name = "demandeur_id", nullable = false)
     private User demandeur;
 
-    @Column(nullable = false)
+    @Column(name = "debut", nullable = false)
     private LocalDateTime debut;
 
-    @Column(nullable = false)
+    @Column(name = "fin", nullable = false)
     private LocalDateTime fin;
+
+    @Column(nullable = false, length = 1000)
+    private String justification;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private ReservationStatut statut;
+    private StatutReservation statut;
 
-    @Column(name = "motif_annulation", length = 500)
-    private String motifAnnulation;
+    @Column(name = "raison_annulation", length = 500)
+    private String raisonAnnulation;
 
     @Column(name = "cree_le", nullable = false, updatable = false)
     private LocalDateTime creeLe;
@@ -58,38 +61,38 @@ public class Reservation {
     protected Reservation() {
     }
 
-    public Reservation(Espace espace, User demandeur, LocalDateTime debut, LocalDateTime fin) {
+    public Reservation(Espace espace, User demandeur, LocalDateTime debut, LocalDateTime fin,
+                       String justification) {
         this.espace = espace;
         this.demandeur = demandeur;
         this.debut = debut;
         this.fin = fin;
-        this.statut = ReservationStatut.DEMANDEE;
+        this.justification = justification;
+        this.statut = StatutReservation.EN_ATTENTE;
     }
 
     public void confirmer() {
         verifierEnAttente();
-        statut = ReservationStatut.CONFIRMEE;
+        statut = StatutReservation.CONFIRMEE;
     }
 
     public void refuser() {
         verifierEnAttente();
-        statut = ReservationStatut.REFUSEE;
+        statut = StatutReservation.REFUSEE;
     }
 
-    public void annulerPourBlocage() {
-        if (statut != ReservationStatut.CONFIRMEE) {
-            throw new ReservationTransitionInvalideException(
-                    "Seule une réservation confirmée peut être annulée par un blocage");
+    public void annuler(String raison) {
+        if (statut != StatutReservation.EN_ATTENTE && statut != StatutReservation.CONFIRMEE) {
+            throw new ReservationInvalideException("Cette réservation ne peut plus être annulée");
         }
-        statut = ReservationStatut.ANNULEE;
-        motifAnnulation = "salle bloquée";
+        statut = StatutReservation.ANNULEE;
+        raisonAnnulation = raison;
         annuleeLe = LocalDateTime.now();
     }
 
     private void verifierEnAttente() {
-        if (statut != ReservationStatut.DEMANDEE) {
-            throw new ReservationTransitionInvalideException(
-                    "Seule une demande en attente peut être décidée");
+        if (statut != StatutReservation.EN_ATTENTE) {
+            throw new ReservationInvalideException("Cette demande a déjà été traitée");
         }
     }
 
@@ -112,8 +115,9 @@ public class Reservation {
     public User getDemandeur() { return demandeur; }
     public LocalDateTime getDebut() { return debut; }
     public LocalDateTime getFin() { return fin; }
-    public ReservationStatut getStatut() { return statut; }
-    public String getMotifAnnulation() { return motifAnnulation; }
+    public String getJustification() { return justification; }
+    public StatutReservation getStatut() { return statut; }
+    public String getRaisonAnnulation() { return raisonAnnulation; }
     public LocalDateTime getCreeLe() { return creeLe; }
     public LocalDateTime getModifieLe() { return modifieLe; }
     public LocalDateTime getAnnuleeLe() { return annuleeLe; }

@@ -3,6 +3,8 @@ import './fiche-espace.css';
 import BlocagesEspace from './BlocagesEspace.jsx';
 import DisponibilitesEspace from './DisponibilitesEspace.jsx';
 import DemandesReservationsEspace from './DemandesReservationsEspace.jsx';
+import SignalerProbleme from '../signalements/SignalerProbleme.jsx';
+import DemanderReservation from '../reservations/DemanderReservation.jsx';
 
 // Fiche de salle (SC-15) : code, nom, type, état, dates, et accès aux disponibilités (SC-87).
 // Même habillage que la page d'administration. Chaque type d'espace a sa couleur et son icône.
@@ -20,6 +22,8 @@ const LIBELLES_STATUT = {
   ACTIVE: 'Active',
   MAINTENANCE: 'En maintenance',
   ARCHIVE: 'Archivée',
+  EN_MAINTENANCE: 'En maintenance',
+  ARCHIVEE: 'Archivée',
 };
 
 // Couleur principale et teinte claire de chaque type.
@@ -71,11 +75,22 @@ function ilYa(valeur) {
   return rtf.format(jours, 'day');
 }
 
-export default function DetailsEspace({ id, onRetour, onNonConnecte, estAdmin = false, role }) {
+export default function DetailsEspace({
+  id,
+  onRetour,
+  onNonConnecte,
+  estAdmin = false,
+  role,
+  onReservationCreee,
+  peutSignaler = false,
+  peutReserver = false,
+}) {
   const [espace, setEspace] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
   const [bientot, setBientot] = useState(false);
+  const [signalementOuvert, setSignalementOuvert] = useState(false);
+  const [reservationOuverte, setReservationOuverte] = useState(false);
 
   const nonConnecteRef = useRef(onNonConnecte);
   nonConnecteRef.current = onNonConnecte;
@@ -153,9 +168,21 @@ export default function DetailsEspace({ id, onRetour, onNonConnecte, estAdmin = 
             <h1>Fiche de salle</h1>
             <p className="fiche-sous-titre">{espace.nom} · {espace.code}</p>
           </div>
-          <button type="button" className="bouton-menthe" onClick={() => setBientot((visible) => !visible)}>
-            Voir les disponibilités
-          </button>
+          <div className="fiche-hero-actions">
+            <button type="button" className="bouton-menthe" onClick={() => setBientot((visible) => !visible)}>
+              Voir les disponibilités
+            </button>
+            {peutReserver && actif && (
+              <button type="button" className="bouton-menthe" onClick={() => setReservationOuverte(true)}>
+                Demander une réservation
+              </button>
+            )}
+            {peutSignaler && (
+              <button type="button" className="bouton-menthe" onClick={() => setSignalementOuvert(true)}>
+                Signaler un problème
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="fiche-onglets">
@@ -167,6 +194,16 @@ export default function DetailsEspace({ id, onRetour, onNonConnecte, estAdmin = 
       </header>
 
       <div className="fiche-contenu">
+        {reservationOuverte && (
+          <DemanderReservation
+            espace={espace}
+            onFermer={() => setReservationOuverte(false)}
+            onCreee={onReservationCreee}
+          />
+        )}
+        {signalementOuvert && (
+          <SignalerProbleme espace={espace} onFermer={() => setSignalementOuvert(false)} />
+        )}
         <section className="fiche-identite" aria-label="Identité de l’espace">
           <span className="fiche-badge-type"><Icone taille={28}>{iconeType}</Icone></span>
           <div className="fiche-identite-texte">

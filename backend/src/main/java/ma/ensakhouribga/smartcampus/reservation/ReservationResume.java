@@ -13,8 +13,9 @@ public record ReservationResume(
         String demandeurEmail,
         LocalDateTime debut,
         LocalDateTime fin,
-        ReservationStatut statut,
-        String motifAnnulation,
+        String justification,
+        StatutReservation statut,
+        String raisonAnnulation,
         LocalDateTime creeLe) {
 
     static ReservationResume depuis(Reservation reservation) {
@@ -29,8 +30,9 @@ public record ReservationResume(
                 reservation.getDemandeur().getEmail(),
                 reservation.getDebut(),
                 reservation.getFin(),
+                reservation.getJustification(),
                 reservation.getStatut(),
-                reservation.getMotifAnnulation(),
+                reservation.getRaisonAnnulation(),
                 reservation.getCreeLe());
     }
 }

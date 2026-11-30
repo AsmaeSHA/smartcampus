@@ -27,6 +27,12 @@
   flex-wrap: wrap;
 }
 
+.fiche-hero-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
 .fiche-eyebrow {
   margin: 0 0 0.6rem;
   color: #8fe3b8;

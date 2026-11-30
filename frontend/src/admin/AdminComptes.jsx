@@ -8,6 +8,7 @@ import ImportComptes from './ImportComptes.jsx';
 import ListeComptes from './ListeComptes.jsx';
 import AdminAnnonces from './AdminAnnonces.jsx';
 import Panneau from './Panneau.jsx';
+import ListeSignalementsAdmin from '../signalements/ListeSignalementsAdmin.jsx';
 import './admin.css';
 
 const TUILES = [
@@ -36,7 +37,7 @@ export default function AdminComptes({ emailConnecte }) {
 
   const [ongletActif, setOngletActif] = useState(() => {
     const onglet = new URLSearchParams(window.location.search).get('onglet');
-    return ['comptes', 'espaces', 'annonces'].includes(onglet) ? onglet : 'espaces';
+    return ['comptes', 'espaces', 'annonces', 'signalements'].includes(onglet) ? onglet : 'espaces';
   });
 
   const charger = useCallback(async () => {
@@ -289,7 +290,13 @@ export default function AdminComptes({ emailConnecte }) {
         <div className="bandeau-contenu">
           <div>
             <p className="surtitre">Administration</p>
-            <h1>{ongletActif === 'annonces' ? 'Annonces du campus' : 'Gestion des comptes et des espaces'}</h1>
+            <h1>
+              {ongletActif === 'annonces'
+                ? 'Annonces du campus'
+                : ongletActif === 'signalements'
+                  ? 'Signalements'
+                  : 'Gestion des comptes et des espaces'}
+            </h1>
             {ongletActif === 'comptes' && (
               <p className="bandeau-texte">
                 {compteurs.TOUS} compte{compteurs.TOUS > 1 ? 's' : ''}
@@ -352,6 +359,13 @@ export default function AdminComptes({ emailConnecte }) {
             onClick={() => changerOnglet('annonces')}
           >
             Annonces
+          </button>
+          <button
+            type="button"
+            className={ongletActif === 'signalements' ? 'bouton-menthe' : 'bouton-clair'}
+            onClick={() => changerOnglet('signalements')}
+          >
+            Signalements
           </button>
         </div>
 
@@ -471,6 +485,7 @@ export default function AdminComptes({ emailConnecte }) {
         )}
 
         {ongletActif === 'annonces' && <AdminAnnonces />}
+        {ongletActif === 'signalements' && <ListeSignalementsAdmin />}
       </div>
 
       {panneau && (

@@ -4,7 +4,6 @@ import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import ma.ensakhouribga.smartcampus.reservation.ReservationStatut;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -13,9 +12,23 @@ import org.springframework.data.repository.query.Param;
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
     @Query("""
+            select case when count(r) > 0 then true else false end
+            from Reservation r
+            where r.espace.id = :espaceId
+              and r.statut in :statuts
+              and r.debut < :fin
+              and r.fin > :debut
+            """)
+    boolean existeChevauchement(
+            @Param("espaceId") Long espaceId,
+            @Param("statuts") List<StatutReservation> statuts,
+            @Param("debut") LocalDateTime debut,
+            @Param("fin") LocalDateTime fin);
+
+    @Query("""
             select r from Reservation r
             where r.espace.id = :espaceId
-              and r.statut = ma.ensakhouribga.smartcampus.reservation.ReservationStatut.CONFIRMEE
+              and r.statut = ma.ensakhouribga.smartcampus.reservation.StatutReservation.CONFIRMEE
               and r.debut < :fin
               and r.fin > :debut
             order by r.debut
@@ -29,22 +42,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             select case when count(r) > 0 then true else false end
             from Reservation r
             where r.espace.id = :espaceId
-              and r.statut in :statuts
-              and r.debut < :fin
-              and r.fin > :debut
-            """)
-    boolean existeChevauchement(
-            @Param("espaceId") Long espaceId,
-            @Param("statuts") List<ReservationStatut> statuts,
-            @Param("debut") LocalDateTime debut,
-            @Param("fin") LocalDateTime fin);
-
-    @Query("""
-            select case when count(r) > 0 then true else false end
-            from Reservation r
-            where r.espace.id = :espaceId
               and r.id <> :reservationId
-              and r.statut = ma.ensakhouribga.smartcampus.reservation.ReservationStatut.CONFIRMEE
+              and r.statut = ma.ensakhouribga.smartcampus.reservation.StatutReservation.CONFIRMEE
               and r.debut < :fin
               and r.fin > :debut
             """)
@@ -54,7 +53,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("debut") LocalDateTime debut,
             @Param("fin") LocalDateTime fin);
 
-    List<Reservation> findByEspaceIdAndStatutOrderByDebutAsc(Long espaceId, ReservationStatut statut);
+    List<Reservation> findByDemandeurIdOrderByCreeLeDesc(Long demandeurId);
+
+    Optional<Reservation> findByIdAndDemandeurId(Long id, Long demandeurId);
+
+    List<Reservation> findByEspaceIdAndStatutOrderByDebutAsc(Long espaceId, StatutReservation statut);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Reservation r where r.id = :id")

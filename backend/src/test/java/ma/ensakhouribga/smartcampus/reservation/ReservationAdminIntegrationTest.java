@@ -8,6 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.DayOfWeek;
 import ma.ensakhouribga.smartcampus.blocage.BlocageRepository;
 import ma.ensakhouribga.smartcampus.espace.Espace;
 import ma.ensakhouribga.smartcampus.espace.EspaceRepository;
@@ -77,7 +80,11 @@ class ReservationAdminIntegrationTest {
         users.save(new User(ADMIN, hash, "Admin", "Reservation", Role.ADMINISTRATEUR, true));
         users.save(new User(ETUDIANT, hash, "Etudiant", "Reservation", Role.ETUDIANT, true));
         espace = espaces.saveAndFlush(new Espace("RESERVATION-TEST", "Salle reservation", TypeEspace.SALLE_COURS));
-        debut = LocalDateTime.now().plusDays(4).withNano(0);
+        LocalDate date = LocalDate.now().plusDays(4);
+        while (date.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            date = date.plusDays(1);
+        }
+        debut = LocalDateTime.of(date, LocalTime.of(10, 0));
         fin = debut.plusHours(1);
     }
 
@@ -88,10 +95,10 @@ class ReservationAdminIntegrationTest {
         mvc.perform(post("/api/reservations").session(etudiant)
                         .contentType("application/json")
                         .content("""
-                                {"espaceId":%d,"debut":"%s","fin":"%s"}
+                                {"espaceId":%d,"debut":"%s","fin":"%s","justification":"Cours"}
                                 """.formatted(espace.getId(), debut, fin)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.statut").value("DEMANDEE"));
+                .andExpect(jsonPath("$.statut").value("EN_ATTENTE"));
         Reservation demande = reservations.findAll().get(0);
 
         mvc.perform(get("/api/admin/espaces/" + espace.getId() + "/demandes-reservation")
@@ -125,10 +132,10 @@ class ReservationAdminIntegrationTest {
                 .andExpect(status().isCreated());
 
         Reservation annulee = reservations.findById(demande.getId()).orElseThrow();
-        org.junit.jupiter.api.Assertions.assertEquals(ReservationStatut.ANNULEE, annulee.getStatut());
-        org.junit.jupiter.api.Assertions.assertEquals("salle bloquée", annulee.getMotifAnnulation());
+        org.junit.jupiter.api.Assertions.assertEquals(StatutReservation.ANNULEE, annulee.getStatut());
+        org.junit.jupiter.api.Assertions.assertEquals("salle bloquée", annulee.getRaisonAnnulation());
         org.junit.jupiter.api.Assertions.assertNotNull(annulee.getAnnuleeLe());
-        org.junit.jupiter.api.Assertions.assertEquals(1, notifications.count());
+        org.junit.jupiter.api.Assertions.assertEquals(2, notifications.count());
         User utilisateur = users.findByEmail(ETUDIANT).orElseThrow();
         var notification = notifications.findByUtilisateurIdOrderByCreeLeDesc(utilisateur.getId()).get(0);
         org.junit.jupiter.api.Assertions.assertEquals(TypeObjet.RESERVATION, notification.getTypeObjet());
@@ -143,7 +150,7 @@ class ReservationAdminIntegrationTest {
         mvc.perform(post("/api/reservations").session(etudiant)
                         .contentType("application/json")
                         .content("""
-                                {"espaceId":%d,"debut":"%s","fin":"%s"}
+                                {"espaceId":%d,"debut":"%s","fin":"%s","justification":"Cours"}
                                 """.formatted(espace.getId(), debut, fin)))
                 .andExpect(status().isConflict());
     }
@@ -157,7 +164,7 @@ class ReservationAdminIntegrationTest {
         mvc.perform(post("/api/reservations").session(connecter(ETUDIANT))
                         .contentType("application/json")
                         .content("""
-                                {"espaceId":%d,"debut":"%s","fin":"%s"}
+                                {"espaceId":%d,"debut":"%s","fin":"%s","justification":"Cours"}
                                 """.formatted(espace.getId(), debut, fin)))
                 .andExpect(status().isConflict());
         mvc.perform(get("/api/espaces/" + espace.getId()
@@ -169,7 +176,7 @@ class ReservationAdminIntegrationTest {
         mvc.perform(post("/api/reservations").session(connecter(ADMIN))
                         .contentType("application/json")
                         .content("""
-                                {"espaceId":%d,"debut":"%s","fin":"%s"}
+                                {"espaceId":%d,"debut":"%s","fin":"%s","justification":"Cours"}
                                 """.formatted(espace.getId(), debut, fin)))
                 .andExpect(status().isForbidden());
 

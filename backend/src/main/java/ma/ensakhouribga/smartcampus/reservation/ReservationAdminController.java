@@ -3,9 +3,12 @@ package ma.ensakhouribga.smartcampus.reservation;
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import ma.ensakhouribga.smartcampus.espace.EspaceIntrouvableException;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,6 +44,25 @@ public class ReservationAdminController {
     public ResponseEntity<ReservationResume> changerStatut(
             @PathVariable Long id,
             @Valid @RequestBody ChangerReservationStatutRequest demande) {
-        return ResponseEntity.ok(reservationService.changerStatut(id, demande.statut()));
+        return ResponseEntity.ok(reservationService.changerStatutAdmin(id, demande.statut()));
+    }
+
+    @ExceptionHandler(ReservationIntrouvableException.class)
+    ResponseEntity<Map<String, String>> reservationIntrouvable(ReservationIntrouvableException exception) {
+        return erreur(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(EspaceIntrouvableException.class)
+    ResponseEntity<Map<String, String>> espaceIntrouvable(EspaceIntrouvableException exception) {
+        return erreur(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(ReservationInvalideException.class)
+    ResponseEntity<Map<String, String>> reservationInvalide(ReservationInvalideException exception) {
+        return erreur(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    private ResponseEntity<Map<String, String>> erreur(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(Map.of("message", message));
     }
 }
