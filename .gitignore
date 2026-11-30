@@ -15,3 +15,6 @@ frontend/.vite/
 .DS_Store
 Thumbs.db
 .env
+
+backend/.mvn/target/
+cookies.txt

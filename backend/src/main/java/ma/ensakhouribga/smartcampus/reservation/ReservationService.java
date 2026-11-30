@@ -24,6 +24,9 @@ public class ReservationService {
 
     private static final LocalTime OUVERTURE = LocalTime.of(8, 0);
     private static final LocalTime FERMETURE = LocalTime.of(20, 0);
+    /** R5 : une demande se fait au moins 8 heures avant le début, et au plus 30 jours à l'avance. */
+    private static final int DELAI_MINIMUM_HEURES = 8;
+    private static final int AVANCE_MAXIMUM_JOURS = 30;
     private static final List<StatutReservation> STATUTS_OCCUPANTS =
             List.of(StatutReservation.EN_ATTENTE, StatutReservation.CONFIRMEE);
 
@@ -189,9 +192,14 @@ public class ReservationService {
     }
 
     private void verifierCreneau(LocalDateTime debut, LocalDateTime fin) {
-        if (debut == null || fin == null || debut.isBefore(LocalDateTime.now().plusHours(24))) {
+        LocalDateTime maintenant = LocalDateTime.now();
+        if (debut == null || fin == null || debut.isBefore(maintenant.plusHours(DELAI_MINIMUM_HEURES))) {
             throw new ReservationInvalideException(
-                    "La réservation doit être demandée au moins 24 heures à l'avance");
+                    "La réservation doit être demandée au moins 8 heures à l'avance");
+        }
+        if (debut.isAfter(maintenant.plusDays(AVANCE_MAXIMUM_JOURS))) {
+            throw new ReservationInvalideException(
+                    "La réservation ne peut pas être demandée plus de 30 jours à l'avance");
         }
         if (!fin.isAfter(debut)) {
             throw new ReservationInvalideException("La fin doit être postérieure au début");
