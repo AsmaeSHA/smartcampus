@@ -10,6 +10,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.core.annotation.Order;
 
 import ma.ensakhouribga.smartcampus.notification.NotificationRepository;
 import ma.ensakhouribga.smartcampus.notification.NotificationService;
@@ -25,6 +26,7 @@ import ma.ensakhouribga.smartcampus.user.Enseignant;
  */
 @Component
 @Profile("dev")
+@Order(1)
 public class DevDataLoader implements CommandLineRunner {
 
     static final String TEST_EMAIL = "test@usms.ac.ma";
