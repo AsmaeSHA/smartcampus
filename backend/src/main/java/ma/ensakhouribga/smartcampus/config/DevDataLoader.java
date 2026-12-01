@@ -16,6 +16,8 @@ import ma.ensakhouribga.smartcampus.notification.NotificationRepository;
 import ma.ensakhouribga.smartcampus.notification.NotificationService;
 import ma.ensakhouribga.smartcampus.notification.TypeObjet;
 import ma.ensakhouribga.smartcampus.espace.Espace;
+import ma.ensakhouribga.smartcampus.espace.EquipementEspace;
+import ma.ensakhouribga.smartcampus.espace.EquipementRepository;
 import ma.ensakhouribga.smartcampus.espace.EspaceRepository;
 import ma.ensakhouribga.smartcampus.espace.TypeEspace;
 import ma.ensakhouribga.smartcampus.user.Enseignant;
@@ -50,16 +52,18 @@ public class DevDataLoader implements CommandLineRunner {
     private final NotificationService notificationService;
 
     private final EspaceRepository espaces;
+    private final EquipementRepository equipements;
 
     public DevDataLoader(UserRepository users, NiveauRepository niveaux, PasswordEncoder passwordEncoder,
                     NotificationRepository notifications, NotificationService notificationService,
-                    EspaceRepository espaces)   {
+                    EspaceRepository espaces, EquipementRepository equipements)   {
         this.users = users;
         this.niveaux = niveaux;
         this.passwordEncoder = passwordEncoder;
         this.notifications = notifications;
         this.notificationService = notificationService;
         this.espaces = espaces;
+        this.equipements = equipements;
     }
 
     @Override
@@ -95,6 +99,14 @@ public class DevDataLoader implements CommandLineRunner {
         creerEspace("BIB-1", "Bibliothèque centrale", TypeEspace.BIBLIOTHEQUE);
         creerEspace("TER-1", "Terrain de sport", TypeEspace.TERRAIN);
         creerEspace("BUV-1", "Buvette", TypeEspace.BUVETTE);
+        creerEspace("TP-INFO-1", "Salle TP informatique 1", TypeEspace.SALLE_COURS);
+
+        // Équipements de démonstration (SC-201), ajoutés seulement si l'espace n'en a aucun.
+        equiper("TP-INFO-1", "PC", 30, "Vidéoprojecteur", 1, "Tableau blanc", 1);
+        equiper("SC-101", "Tables et chaises", 40, "Vidéoprojecteur", 1, "Tableau blanc", 1);
+        equiper("AMPHI-A", "Places assises", 250, "Vidéoprojecteur", 2, "Micro", 2, "Sonorisation", 1);
+        equiper("REU-1", "Écran de visioconférence", 1, "Places assises", 12);
+        equiper("BIB-1", "Places de lecture", 80, "PC de consultation", 10);
         // TODO SC-19 : passer SC-102 en MAINTENANCE quand le statut existera.
 
         // Quelques notifications de test (SC-140), créées une seule fois.
@@ -121,6 +133,17 @@ public class DevDataLoader implements CommandLineRunner {
         if (users.findByEmail(email).isEmpty()) {
             users.save(new Enseignant(email, passwordEncoder.encode(TEST_PASSWORD), prenom, nom, true,
                     codeEnseignant, numero, grade, specialite));
+        }
+    }
+
+    /** Paires nom, quantité : equiper("SC-101", "PC", 30, "Vidéoprojecteur", 1). */
+    private void equiper(String code, Object... nomsEtQuantites) {
+        Espace espace = espaces.findByCode(code).orElse(null);
+        if (espace == null || !equipements.findByEspaceIdOrderByNomAsc(espace.getId()).isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < nomsEtQuantites.length; i += 2) {
+            equipements.save(new EquipementEspace(espace, (String) nomsEtQuantites[i], (Integer) nomsEtQuantites[i + 1]));
         }
     }
 

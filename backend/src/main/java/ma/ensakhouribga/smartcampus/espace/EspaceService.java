@@ -11,9 +11,11 @@ import java.util.List;
 public class EspaceService {
 
     private final EspaceRepository espaces;
+    private final EquipementService equipementService;
 
-    public EspaceService(EspaceRepository espaces) {
+    public EspaceService(EspaceRepository espaces, EquipementService equipementService) {
         this.espaces = espaces;
+        this.equipementService = equipementService;
     }
 
     @Transactional
@@ -23,9 +25,12 @@ public class EspaceService {
         if (espaces.existsByCode(code)) {
             throw new EspaceExistantException("Un espace existe déjà avec ce code");
         }
+        equipementService.verifierSansDoublon(demande.equipements());
 
         try {
-            return EspaceResume.depuis(espaces.saveAndFlush(new Espace(code, nom, demande.typeEspace())));
+            Espace espace = espaces.saveAndFlush(new Espace(code, nom, demande.typeEspace()));
+            equipementService.ajouterALaCreation(espace, demande.equipements());
+            return EspaceResume.depuis(espace);
         } catch (DataIntegrityViolationException exception) {
             if (contrainteCodeVioliee(exception)) {
                 throw new EspaceExistantException("Un espace existe déjà avec ce code");
