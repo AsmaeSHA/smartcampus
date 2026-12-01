@@ -1,0 +1,37 @@
+/* Onglet admin « Réservations » (SC-22). Couleurs : uniquement les variables de design.css. */
+
+.filtres-reservations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8rem;
+  margin: 0.4rem 0 1rem;
+}
+
+.filtres-reservations .field {
+  min-width: 190px;
+  margin: 0;
+}
+
+.reservations-admin .detail-ligne {
+  display: block;
+  margin-top: 2px;
+  color: var(--sc-texte-doux);
+  font-size: 0.85rem;
+}
+
+.reservations-admin .justification {
+  max-width: 280px;
+}
+
+.reservations-admin td .bouton-menthe {
+  white-space: nowrap;
+}
+
+.reservations-admin th,
+.reservations-admin td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sc-trait);
+  text-align: left;
+  vertical-align: top;
+}

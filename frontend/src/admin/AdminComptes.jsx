@@ -9,6 +9,7 @@ import ListeComptes from './ListeComptes.jsx';
 import AdminAnnonces from './AdminAnnonces.jsx';
 import Panneau from './Panneau.jsx';
 import ListeSignalementsAdmin from '../signalements/ListeSignalementsAdmin.jsx';
+import ReservationsAdmin from '../reservations/ReservationsAdmin.jsx';
 import './admin.css';
 import EnTete from '../layout/EnTete.jsx';
 
@@ -22,12 +23,14 @@ const TUILES = [
 const TITRES = {
   comptes: 'Comptes',
   espaces: 'Espaces',
+  reservations: 'Réservations',
   annonces: 'Annonces du campus',
   signalements: 'Signalements',
 };
 
 const DESCRIPTIONS = {
   espaces: 'Créez, modifiez, mettez en maintenance ou archivez les espaces. Ouvrez une fiche pour traiter les demandes et les blocages.',
+  reservations: 'Validez les demandes de tout le campus. Les autres demandes sur le même créneau sont refusées automatiquement.',
   annonces: 'Publiez une information pour tout le campus, ou seulement pour les étudiants ou les enseignants.',
   signalements: 'Suivez les problèmes signalés dans les salles et traitez-les jusqu’à leur fermeture.',
 };
@@ -437,6 +440,7 @@ export default function AdminComptes({ emailConnecte, onglet }) {
           </div>
         )}
 
+        {ongletActif === 'reservations' && <ReservationsAdmin />}
         {ongletActif === 'annonces' && <AdminAnnonces />}
         {ongletActif === 'signalements' && <ListeSignalementsAdmin />}
       </div>

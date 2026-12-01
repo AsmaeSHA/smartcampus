@@ -13,6 +13,7 @@ import ma.ensakhouribga.smartcampus.espace.EspaceRepository;
 import ma.ensakhouribga.smartcampus.espace.StatutEspace;
 import ma.ensakhouribga.smartcampus.evenement.ReservationAnnuleeEvent;
 import ma.ensakhouribga.smartcampus.evenement.ReservationCreeeEvent;
+import ma.ensakhouribga.smartcampus.evenement.ReservationDecideeEvent;
 import ma.ensakhouribga.smartcampus.user.Role;
 import ma.ensakhouribga.smartcampus.user.User;
 import org.springframework.context.ApplicationEventPublisher;
@@ -27,8 +28,14 @@ public class ReservationService {
     /** R5 : une demande se fait au moins 8 heures avant le début, et au plus 30 jours à l'avance. */
     private static final int DELAI_MINIMUM_HEURES = 8;
     private static final int AVANCE_MAXIMUM_JOURS = 30;
+    /**
+     * R9 : plusieurs demandes en attente peuvent viser le même créneau ; seule une réservation
+     * confirmée occupe l'espace. Quand l'administrateur en valide une, les autres sont refusées.
+     */
     private static final List<StatutReservation> STATUTS_OCCUPANTS =
-            List.of(StatutReservation.EN_ATTENTE, StatutReservation.CONFIRMEE);
+            List.of(StatutReservation.CONFIRMEE);
+    /** Motif enregistré sur les demandes refusées automatiquement (R9). */
+    static final String MOTIF_CRENEAU_CONFIRME = "Créneau déjà confirmé";
 
     private final ReservationRepository reservations;
     private final EspaceRepository espaces;
@@ -109,8 +116,17 @@ public class ReservationService {
         return ReservationResume.depuis(enregistree);
     }
 
+    @Transactional(readOnly = true)
+    public List<ReservationResume> listerPourAdmin(StatutReservation statut) {
+        List<Reservation> resultat = statut == null
+                ? reservations.findAllByOrderByDebutDesc()
+                : reservations.findByStatutOrderByDebutAsc(statut);
+        return resultat.stream().map(ReservationResume::depuis).toList();
+    }
+
     @Transactional
-    public ReservationResume changerStatutAdmin(Long reservationId, StatutReservation nouveauStatut) {
+    public ReservationResume changerStatutAdmin(
+            Long reservationId, StatutReservation nouveauStatut, User administrateur) {
         if (nouveauStatut != StatutReservation.CONFIRMEE && nouveauStatut != StatutReservation.REFUSEE) {
             throw new ReservationInvalideException("Le statut doit être CONFIRMEE ou REFUSEE");
         }
@@ -120,6 +136,10 @@ public class ReservationService {
                 .orElseThrow(() -> new EspaceIntrouvableException("Cet espace n'existe pas"));
         Reservation reservation = reservations.trouverPourDecision(reservationId)
                 .orElseThrow(ReservationIntrouvableException::new);
+        if (administrateur.getId() != null
+                && administrateur.getId().equals(reservation.getDemandeur().getId())) {
+            throw new DecisionInterditeException("Vous ne pouvez pas traiter votre propre demande");
+        }
 
         if (nouveauStatut == StatutReservation.CONFIRMEE) {
             verifierEspaceReservable(espace);
@@ -129,11 +149,35 @@ public class ReservationService {
                 throw new ReservationInvalideException(
                         "Cette période chevauche une réservation déjà confirmée");
             }
-            reservation.confirmer();
-        } else {
-            reservation.refuser();
+            reservation.confirmer(administrateur);
+            Reservation confirmee = reservations.saveAndFlush(reservation);
+            publierDecision(confirmee);
+            refuserDemandesConcurrentes(confirmee, administrateur);
+            return ReservationResume.depuis(confirmee);
         }
+        // Le refus avec motif obligatoire arrive avec SC-23.
+        reservation.refuser();
         return ReservationResume.depuis(reservations.saveAndFlush(reservation));
+    }
+
+    /** R9 : les demandes en attente qui chevauchent une réservation confirmée sont refusées. */
+    private void refuserDemandesConcurrentes(Reservation confirmee, User administrateur) {
+        List<Reservation> concurrentes = reservations.trouverAutresEnAttenteChevauchant(
+                confirmee.getEspace().getId(), confirmee.getId(), confirmee.getDebut(), confirmee.getFin());
+        for (Reservation concurrente : concurrentes) {
+            concurrente.refuser(administrateur, MOTIF_CRENEAU_CONFIRME);
+            publierDecision(reservations.saveAndFlush(concurrente));
+        }
+    }
+
+    /** Hasnae écoute cet événement pour prévenir le demandeur (espace, date et statut seulement). */
+    private void publierDecision(Reservation reservation) {
+        evenements.publishEvent(new ReservationDecideeEvent(
+                reservation.getId(),
+                reservation.getDemandeur().getId(),
+                reservation.getEspace().getNom(),
+                reservation.getDebut(),
+                reservation.getStatut().name()));
     }
 
     @Transactional(readOnly = true)

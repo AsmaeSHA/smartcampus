@@ -135,7 +135,8 @@ class ReservationAdminIntegrationTest {
         org.junit.jupiter.api.Assertions.assertEquals(StatutReservation.ANNULEE, annulee.getStatut());
         org.junit.jupiter.api.Assertions.assertEquals("salle bloquée", annulee.getRaisonAnnulation());
         org.junit.jupiter.api.Assertions.assertNotNull(annulee.getAnnuleeLe());
-        org.junit.jupiter.api.Assertions.assertEquals(2, notifications.count());
+        // Admin : nouvelle demande ; étudiant : demande confirmée (SC-22 + SC-139), puis salle bloquée.
+        org.junit.jupiter.api.Assertions.assertEquals(3, notifications.count());
         User utilisateur = users.findByEmail(ETUDIANT).orElseThrow();
         var notification = notifications.findByUtilisateurIdOrderByCreeLeDesc(utilisateur.getId()).get(0);
         org.junit.jupiter.api.Assertions.assertEquals(TypeObjet.RESERVATION, notification.getTypeObjet());
