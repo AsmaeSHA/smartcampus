@@ -1,0 +1,255 @@
+/* =========================================================================
+   Identité SmartCampus : les signes de la page de connexion repris partout
+   (vert profond, plan du campus, trajet orange en pointillés, titres à
+   empattements, champs soulignés). Chargé après design.css.
+   ========================================================================= */
+
+/* Fond papier avec un quadrillage très léger, comme un plan */
+.sc-app {
+  background-color: var(--sc-fond);
+  background-image:
+    linear-gradient(rgba(20, 49, 46, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 49, 46, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* ---------- Barre du haut : le vert de la page de connexion ---------- */
+.sc-barre {
+  background: var(--sc-primaire);
+  backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+
+.sc-marque { color: #f2fbf6; }
+
+.sc-logo {
+  background: #a9ebc6;
+  color: var(--sc-primaire);
+  border-radius: 6px 6px 6px 2px;
+}
+
+.sc-nav-lien {
+  border-radius: 0;
+  color: rgba(234, 247, 240, 0.72);
+}
+
+.sc-nav-lien:hover { background: transparent; color: #fff; }
+
+.sc-nav-lien.actif { background: transparent; color: #fff; }
+
+/* Onglet actif : un petit trajet orange en pointillés */
+.sc-nav-lien.actif::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--sc-orange) 0 6px, transparent 6px 10px);
+}
+
+.sc-utilisateur { color: #f2fbf6; }
+.sc-utilisateur:hover { background: rgba(255, 255, 255, 0.08); }
+.sc-utilisateur-texte small { color: rgba(234, 247, 240, 0.65); }
+.sc-avatar { background: #a9ebc6; color: var(--sc-primaire); }
+
+.sc-app .sc-barre .logout {
+  border-color: rgba(234, 247, 240, 0.3);
+  background: transparent;
+  color: #f2fbf6;
+}
+
+.sc-app .sc-barre .logout:hover:not(:disabled) {
+  border-color: #a9ebc6;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.sc-barre .cloche-bouton {
+  border-color: rgba(234, 247, 240, 0.3);
+  background: transparent;
+  color: #f2fbf6;
+}
+
+.sc-barre .cloche-bouton:hover { background: rgba(255, 255, 255, 0.08); border-color: #a9ebc6; }
+.sc-barre .cloche-badge { border-color: var(--sc-primaire); }
+
+/* ---------- Le trajet orange sous chaque titre ---------- */
+@keyframes sc-tracer {
+  from { width: 0; }
+  to { width: 84px; }
+}
+
+.sc-trajet {
+  position: relative;
+  display: block;
+  width: 84px;
+  height: 2px;
+  margin: 12px 0 2px;
+  background: repeating-linear-gradient(90deg, var(--sc-orange) 0 7px, transparent 7px 12px);
+  animation: sc-tracer 0.9s var(--sc-courbe) backwards 0.15s;
+}
+
+.sc-trajet::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sc-orange);
+  box-shadow: 0 0 0 4px rgba(224, 101, 58, 0.18);
+}
+
+.sc-entete h1 { font-weight: 500; }
+
+/* ---------- Bandeau de l'accueil avec le plan du campus ---------- */
+.sc-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 210px;
+  padding: 32px 36px;
+  border-radius: 8px;
+  background: var(--sc-primaire);
+  color: #f2fbf6;
+}
+
+.sc-hero-texte { position: relative; z-index: 1; max-width: 560px; }
+.sc-hero .sc-surtitre { color: #f4a27f; }
+
+.sc-hero h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+
+.sc-hero p:not(.sc-surtitre) { margin: 12px 0 0; color: #d1dfd8; font-size: 1.02rem; line-height: 1.55; }
+
+.sc-hero-plan {
+  flex: none;
+  width: 240px;
+  margin: -24px -8px -40px 0;
+  opacity: 0.9;
+}
+
+.sc-hero-plan .campus-map { max-width: 240px; }
+
+/* ---------- Raccourcis : les étapes d'un parcours ---------- */
+.sc-raccourcis { position: relative; padding-top: 16px; }
+
+.sc-raccourcis::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 28px;
+  right: 28px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(224, 101, 58, 0.55) 0 7px, transparent 7px 12px);
+}
+
+.sc-raccourci {
+  position: relative;
+  border-radius: 8px;
+  border-color: #d3ddd5;
+  box-shadow: none;
+}
+
+.sc-raccourci::before {
+  content: '';
+  position: absolute;
+  top: -21px;
+  left: 22px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--sc-orange);
+  border-radius: 50%;
+  background: var(--sc-fond);
+  transition: background 0.2s;
+}
+
+.sc-raccourci:hover { border-color: var(--sc-primaire); box-shadow: 0 10px 24px rgba(20, 49, 46, 0.1); }
+.sc-raccourci:hover::before { background: var(--sc-orange); }
+
+.sc-etape {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  color: #b7c4bb;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+}
+
+.sc-raccourci-fleche { display: none; }
+
+/* ---------- Cartes plus nettes, façon plan ---------- */
+.card,
+.role-card,
+.liste-comptes,
+.liste-espaces,
+.fiche-tuile,
+.fiche-blocages,
+.fiche-disponibilites,
+.import-comptes,
+.annonces-publiques,
+.reservation-formulaire,
+.signalement-carte,
+.detail-signalement,
+.tuile,
+.sc-page .password-card {
+  border-color: #d3ddd5;
+  border-radius: 8px;
+  box-shadow: 0 1px 0 rgba(20, 49, 46, 0.04);
+}
+
+.tuile.active { border-color: var(--sc-primaire); box-shadow: inset 0 -3px 0 var(--sc-orange); }
+.reservation-item:hover, .fiche-tuile:hover, .tuile:hover { box-shadow: 0 10px 24px rgba(20, 49, 46, 0.09); }
+
+/* ---------- Boutons : rectangulaires comme « Se connecter » ---------- */
+.sc-app .submit,
+.sc-app .action,
+.sc-app .bouton-menthe,
+.sc-app .bouton-clair,
+.sc-app .bouton-secondaire,
+.sc-app .bouton-ligne,
+.sc-app .logout { border-radius: 6px; }
+
+/* ---------- Champs soulignés, comme sur la page de connexion ---------- */
+.sc-app .field input,
+.sc-app .panneau input:not([type='radio']):not([type='checkbox']),
+.sc-app .reservation-formulaire input,
+.sc-app .fiche-blocages input,
+.sc-app .fiche-disponibilites input,
+.sc-app .admin-annonces input {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+.sc-app :is(.field, .panneau, .reservation-formulaire, .fiche-blocages, .fiche-disponibilites, .admin-annonces) input:focus {
+  border-bottom-color: var(--sc-primaire);
+  box-shadow: 0 1px 0 var(--sc-primaire);
+}
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 720px) {
+  .sc-hero { padding: 24px; min-height: 0; }
+  .sc-hero-plan { display: none; }
+  .sc-raccourcis { padding-top: 0; }
+  .sc-raccourcis::before,
+  .sc-raccourci::before { display: none; }
+}
+
+@media (max-width: 900px) {
+  .sc-nav-lien.actif::after { bottom: 2px; }
+}

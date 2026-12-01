@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-export default function ChangerMotDePasse({ onChange, obligatoire = false }) {
+// dansPanneau : affiché dans le panneau latéral (le titre est déjà dans l'en-tête du panneau).
+export default function ChangerMotDePasse({ onChange, obligatoire = false, dansPanneau = false }) {
   const [ancienMotDePasse, setAncienMotDePasse] = useState('');
   const [nouveauMotDePasse, setNouveauMotDePasse] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -32,9 +33,7 @@ export default function ChangerMotDePasse({ onChange, obligatoire = false }) {
     } finally { setChargement(false); }
   }
 
-  return (
-    <section className="card password-card">
-      <h2>{obligatoire ? 'Changez votre mot de passe provisoire' : 'Changer mon mot de passe'}</h2>
+  const formulaire = (
       <form className="compte-form" onSubmit={soumettre}>
         <div className="field"><label htmlFor="ancien-mot-de-passe">Mot de passe actuel</label><input id="ancien-mot-de-passe" type="password" autoComplete="current-password" value={ancienMotDePasse} onChange={e => setAncienMotDePasse(e.target.value)} required /></div>
         <div className="field"><label htmlFor="nouveau-mot-de-passe">Nouveau mot de passe</label><input id="nouveau-mot-de-passe" type="password" autoComplete="new-password" minLength="12" maxLength="128" value={nouveauMotDePasse} onChange={e => setNouveauMotDePasse(e.target.value)} required /><span className="muted">12 à 128 caractères.</span></div>
@@ -42,6 +41,14 @@ export default function ChangerMotDePasse({ onChange, obligatoire = false }) {
         {erreur && <p className="error" role="alert">{erreur}</p>}
         <button className="submit" type="submit" disabled={chargement}>{chargement ? 'Modification…' : 'Modifier le mot de passe'}</button>
       </form>
+  );
+
+  if (dansPanneau) return formulaire;
+
+  return (
+    <section className="card password-card">
+      <h2>{obligatoire ? 'Changez votre mot de passe provisoire' : 'Changer mon mot de passe'}</h2>
+      {formulaire}
     </section>
   );
 }

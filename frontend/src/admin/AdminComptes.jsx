@@ -10,6 +10,7 @@ import AdminAnnonces from './AdminAnnonces.jsx';
 import Panneau from './Panneau.jsx';
 import ListeSignalementsAdmin from '../signalements/ListeSignalementsAdmin.jsx';
 import './admin.css';
+import EnTete from '../layout/EnTete.jsx';
 
 const TUILES = [
   { role: 'TOUS', libelle: 'Tous les comptes' },
@@ -18,7 +19,20 @@ const TUILES = [
   { role: 'ADMINISTRATEUR', libelle: 'Administrateurs' },
 ];
 
-export default function AdminComptes({ emailConnecte }) {
+const TITRES = {
+  comptes: 'Comptes',
+  espaces: 'Espaces',
+  annonces: 'Annonces du campus',
+  signalements: 'Signalements',
+};
+
+const DESCRIPTIONS = {
+  espaces: 'Créez, modifiez, mettez en maintenance ou archivez les espaces. Ouvrez une fiche pour traiter les demandes et les blocages.',
+  annonces: 'Publiez une information pour tout le campus, ou seulement pour les étudiants ou les enseignants.',
+  signalements: 'Suivez les problèmes signalés dans les salles et traitez-les jusqu’à leur fermeture.',
+};
+
+export default function AdminComptes({ emailConnecte, onglet }) {
   const [comptes, setComptes] = useState([]);
   const [niveaux, setNiveaux] = useState([]);
   const [chargement, setChargement] = useState(true);
@@ -35,10 +49,8 @@ export default function AdminComptes({ emailConnecte }) {
   const [archivageId, setArchivageId] = useState(null);
   const [changementStatutId, setChangementStatutId] = useState(null);
 
-  const [ongletActif, setOngletActif] = useState(() => {
-    const onglet = new URLSearchParams(window.location.search).get('onglet');
-    return ['comptes', 'espaces', 'annonces', 'signalements'].includes(onglet) ? onglet : 'espaces';
-  });
+  // L'onglet vient de l'adresse (navigation du haut), par exemple /accueil?onglet=espaces.
+  const ongletActif = onglet || 'comptes';
 
   const charger = useCallback(async () => {
     setChargement(true);
@@ -88,10 +100,7 @@ export default function AdminComptes({ emailConnecte }) {
     setEspaceEnModification(null);
   }
 
-  function changerOnglet(valeur) {
-    setOngletActif(valeur);
-    window.history.replaceState({}, '', `/accueil?onglet=${valeur}`);
-  }
+
 
   function compteCree(resultat) {
     fermerPanneau();
@@ -286,89 +295,33 @@ export default function AdminComptes({ emailConnecte }) {
 
   return (
     <div className="admin-comptes">
-      <section className="bandeau">
-        <div className="bandeau-contenu">
-          <div>
-            <p className="surtitre">Administration</p>
-            <h1>
-              {ongletActif === 'annonces'
-                ? 'Annonces du campus'
-                : ongletActif === 'signalements'
-                  ? 'Signalements'
-                  : 'Gestion des comptes et des espaces'}
-            </h1>
-            {ongletActif === 'comptes' && (
-              <p className="bandeau-texte">
-                {compteurs.TOUS} compte{compteurs.TOUS > 1 ? 's' : ''}
-              </p>
-            )}
-          </div>
-
-          <div className="bandeau-actions">
-            {ongletActif === 'comptes' ? (
-              <>
-                <button
-                  type="button"
-                  className="bouton-clair"
-                  onClick={() => setPanneau('importer')}
-                >
-                  Importer un CSV
-                </button>
-
-                <button
-                  type="button"
-                  className="bouton-menthe"
-                  onClick={() => setPanneau('creer')}
-                >
-                  Nouveau compte
-                </button>
-              </>
-            ) : ongletActif === 'espaces' ? (
-              <button
-                type="button"
-                className="bouton-menthe"
-                onClick={() => setPanneau('espace')}
-              >
-                Créer un espace
+      <EnTete
+        surtitre="Administration"
+        titre={TITRES[ongletActif]}
+        description={
+          ongletActif === 'comptes'
+            ? `${compteurs.TOUS} compte${compteurs.TOUS > 1 ? 's' : ''} · créez, modifiez, désactivez ou importez des comptes.`
+            : DESCRIPTIONS[ongletActif]
+        }
+        actions={
+          ongletActif === 'comptes' ? (
+            <>
+              <button type="button" className="bouton-secondaire" onClick={() => setPanneau('importer')}>
+                Importer un CSV
               </button>
-            ) : null}
-          </div>
-        </div>
-      </section>
+              <button type="button" className="bouton-menthe" onClick={() => setPanneau('creer')}>
+                Nouveau compte
+              </button>
+            </>
+          ) : ongletActif === 'espaces' ? (
+            <button type="button" className="bouton-menthe" onClick={() => setPanneau('espace')}>
+              Créer un espace
+            </button>
+          ) : null
+        }
+      />
 
       <div className="admin-contenu">
-        <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-          <button
-            type="button"
-            className={ongletActif === 'comptes' ? 'bouton-menthe' : 'bouton-clair'}
-            onClick={() => changerOnglet('comptes')}
-          >
-            Gérer les comptes
-          </button>
-
-          <button
-            type="button"
-            className={ongletActif === 'espaces' ? 'bouton-menthe' : 'bouton-clair'}
-            onClick={() => changerOnglet('espaces')}
-          >
-            Gérer les espaces
-          </button>
-          <button
-            type="button"
-            className={ongletActif === 'annonces' ? 'bouton-menthe' : 'bouton-clair'}
-            onClick={() => changerOnglet('annonces')}
-          >
-            Annonces
-          </button>
-          <button
-            type="button"
-            className={ongletActif === 'signalements' ? 'bouton-menthe' : 'bouton-clair'}
-            onClick={() => changerOnglet('signalements')}
-          >
-            Signalements
-          </button>
-        </div>
-
         {erreur && (
           <p role="alert" className="alerte alerte-erreur">
             {erreur}

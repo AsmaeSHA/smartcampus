@@ -1,0 +1,288 @@
+/* =========================================================================
+   Mise en page commune : barre du haut, navigation, en-tête de page, pied.
+   ========================================================================= */
+
+.sc-app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--sc-fond);
+  color: var(--sc-texte);
+}
+
+/* ---------- Barre du haut ---------- */
+.sc-barre {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--sc-trait);
+}
+
+.sc-barre-interieur {
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: 64px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.sc-marque {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sc-texte);
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.35rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sc-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--sc-primaire);
+  color: #a9ebc6;
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 3px 3px 0 -1px var(--sc-orange);
+}
+
+.sc-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sc-nav-lien {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--sc-texte-doux);
+  font-size: 0.93rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.18s, color 0.18s;
+}
+
+.sc-nav-lien:hover { background: var(--sc-fond); color: var(--sc-texte); }
+
+.sc-nav-lien.actif {
+  background: var(--sc-primaire-pale);
+  color: var(--sc-lien);
+}
+
+.sc-compte {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.sc-utilisateur {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  color: var(--sc-texte);
+  text-decoration: none;
+  transition: background 0.18s;
+}
+
+.sc-utilisateur:hover { background: var(--sc-fond); }
+
+.sc-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--sc-primaire-pale);
+  color: var(--sc-lien);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.sc-utilisateur-texte { display: flex; flex-direction: column; line-height: 1.15; }
+.sc-utilisateur-texte strong { font-size: 0.88rem; }
+.sc-utilisateur-texte small { color: var(--sc-texte-doux); font-size: 0.75rem; }
+
+/* ---------- Contenu ---------- */
+.sc-page {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sc-page > * { min-width: 0; }
+
+.sc-pied {
+  padding: 20px 24px 28px;
+  text-align: center;
+  color: var(--sc-texte-doux);
+  font-size: 0.82rem;
+}
+
+/* ---------- En-tête de page ---------- */
+.sc-entete { display: flex; flex-direction: column; gap: 10px; }
+
+.sc-entete-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.sc-entete-texte { flex: 1 1 420px; min-width: 0; }
+
+.sc-surtitre {
+  margin: 0 0 6px;
+  color: var(--sc-surtitre);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sc-entete h1 {
+  margin: 0;
+  color: var(--sc-texte);
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.sc-description {
+  margin: 8px 0 0;
+  max-width: 68ch;
+  color: var(--sc-texte-doux);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.sc-entete-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.sc-retour {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--sc-texte-doux);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sc-retour:hover { color: var(--sc-lien); }
+
+.sc-colonne-etroite { max-width: 520px; width: 100%; }
+
+/* ---------- Raccourcis de l'accueil ---------- */
+.sc-accueil { display: flex; flex-direction: column; gap: 24px; }
+
+.sc-raccourcis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sc-raccourci {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--sc-trait);
+  border-radius: var(--sc-rayon);
+  background: var(--sc-surface);
+  color: var(--sc-texte);
+  text-decoration: none;
+  box-shadow: var(--sc-ombre);
+  transition: transform 0.22s var(--sc-courbe), box-shadow 0.22s, border-color 0.22s;
+}
+
+.sc-raccourci:hover {
+  transform: translateY(-3px);
+  border-color: #9fd7b8;
+  box-shadow: var(--sc-ombre-haute);
+}
+
+.sc-raccourci-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--sc-primaire-pale);
+  color: var(--sc-lien);
+}
+
+.sc-raccourci-texte { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.sc-raccourci-texte strong { font-size: 1rem; }
+.sc-raccourci-texte span { color: var(--sc-texte-doux); font-size: 0.9rem; line-height: 1.45; }
+
+.sc-raccourci-fleche {
+  align-self: center;
+  color: var(--sc-orange);
+  font-weight: 700;
+  transition: transform 0.22s var(--sc-courbe);
+}
+
+.sc-raccourci:hover .sc-raccourci-fleche { transform: translateX(4px); }
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 900px) {
+  .sc-barre-interieur { flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px 0; }
+  .sc-nav {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .sc-utilisateur-texte { display: none; }
+  .sc-raccourcis { grid-template-columns: 1fr; }
+  .sc-page { padding: 24px 16px 40px; }
+}
+
+/* Le nom en haut est un bouton qui ouvre « Mon compte » */
+button.sc-utilisateur {
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panneau-succes { display: flex; flex-direction: column; gap: 16px; }
+.panneau .compte-form { display: flex; flex-direction: column; gap: 16px; }
+.panneau .compte-form .submit { width: 100%; }
