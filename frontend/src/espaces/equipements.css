@@ -1,0 +1,135 @@
+/* SC-201 : équipements d'un espace. Reprend la carte et les messages de « Blocages ». */
+
+.equipements-liste {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.equipement-quantite {
+  min-width: 2.6rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  color: var(--sc-primaire, #14312e);
+  background: var(--sc-primaire-pale, #e2f6ea);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.equipement-nom {
+  flex: 1 1 160px;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.equipement-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.equipement-edition,
+.equipement-ajout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.equipement-ajout label {
+  display: grid;
+  gap: 0.35rem;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.equipement-ajout label:first-child {
+  flex: 1 1 240px;
+}
+
+.equipement-edition input,
+.equipement-ajout input {
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.equipement-edition input:first-of-type {
+  flex: 1 1 200px;
+}
+
+.equipement-ajout input[type='number'],
+.equipement-quantite-champ {
+  width: 6rem;
+}
+
+/* Lignes d'équipements dans le formulaire de création d'un espace. */
+.equipements-creation {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.equipements-creation legend {
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+}
+
+.equipements-creation .aide {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.equipement-ligne {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.equipement-ligne input:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.equipement-ligne input[type='number'] {
+  width: 5.5rem;
+}
+
+.equipements-creation .lien-ajout {
+  justify-self: start;
+}
+
+/* Largeurs : passent avant les règles générales « input { width: 100% } » de design.css et identite.css. */
+.sc-app .fiche-equipements .equipement-edition input,
+.sc-app .panneau .equipements-creation .equipement-ligne input {
+  width: auto;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.sc-app .fiche-equipements .equipement-edition input[type='number'],
+.sc-app .fiche-equipements .equipement-ajout input[type='number'],
+.sc-app .panneau .equipements-creation .equipement-ligne input[type='number'] {
+  flex: 0 0 6rem;
+  width: 6rem;
+}

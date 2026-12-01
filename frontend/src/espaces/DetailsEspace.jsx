@@ -3,6 +3,7 @@ import './fiche-espace.css';
 import EnTete from '../layout/EnTete.jsx';
 import BlocagesEspace from './BlocagesEspace.jsx';
 import DisponibilitesEspace from './DisponibilitesEspace.jsx';
+import EquipementsEspace from './EquipementsEspace.jsx';
 import DemandesReservationsEspace from './DemandesReservationsEspace.jsx';
 import SignalerProbleme from '../signalements/SignalerProbleme.jsx';
 import DemanderReservation from '../reservations/DemanderReservation.jsx';
@@ -246,6 +247,13 @@ export default function DetailsEspace({
             </span>
           </li>
         </ul>
+
+        <EquipementsEspace
+          espaceId={id}
+          estAdmin={estAdmin}
+          modifiable={espace.statut !== 'ARCHIVE'}
+          onNonConnecte={onNonConnecte}
+        />
 
         {bientot && (
           <DisponibilitesEspace espaceId={id} role={role} onNonConnecte={onNonConnecte} />

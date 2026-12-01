@@ -73,6 +73,16 @@ public class EspaceController {
         return erreur(HttpStatus.CONFLICT, exception.getMessage());
     }
 
+    @ExceptionHandler(EquipementExistantException.class)
+    ResponseEntity<Map<String, String>> equipementEnDouble(EquipementExistantException exception) {
+        return erreur(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(EquipementInvalideException.class)
+    ResponseEntity<Map<String, String>> equipementInvalide(EquipementInvalideException exception) {
+        return erreur(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
     @ExceptionHandler(EspaceIntrouvableException.class)
     ResponseEntity<Map<String, String>> espaceIntrouvable(EspaceIntrouvableException exception) {
         return erreur(HttpStatus.NOT_FOUND, exception.getMessage());
