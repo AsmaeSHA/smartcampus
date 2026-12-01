@@ -16,7 +16,11 @@ public record ReservationResume(
         String justification,
         StatutReservation statut,
         String raisonAnnulation,
-        LocalDateTime creeLe) {
+        LocalDateTime creeLe,
+        LocalDateTime annuleeLe,
+        String motifDecision,
+        LocalDateTime decideLe,
+        String decidePar) {
 
     static ReservationResume depuis(Reservation reservation) {
         return new ReservationResume(
@@ -33,6 +37,15 @@ public record ReservationResume(
                 reservation.getJustification(),
                 reservation.getStatut(),
                 reservation.getRaisonAnnulation(),
-                reservation.getCreeLe());
+                reservation.getCreeLe(),
+                reservation.getAnnuleeLe(),
+                reservation.getMotifDecision(),
+                reservation.getDecideLe(),
+                nomComplet(reservation.getDecidePar()));
+    }
+
+    /** Prénom et nom de l'administrateur qui a décidé, ou rien si la demande n'est pas encore traitée. */
+    private static String nomComplet(ma.ensakhouribga.smartcampus.user.User utilisateur) {
+        return utilisateur == null ? null : utilisateur.getPrenom() + " " + utilisateur.getNom();
     }
 }

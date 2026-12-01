@@ -493,6 +493,7 @@ body {
 .statut-confirmee { background: var(--sc-succes-pale); color: var(--sc-succes); }
 .statut-en_attente { background: var(--sc-alerte-pale); color: var(--sc-alerte); }
 .statut-refusee, .statut-annulee { background: var(--sc-danger-pale); color: var(--sc-danger); }
+.statut-terminee { background: #eef1ea; color: var(--sc-texte-doux); }
 
 /* ---------- Signalements ---------- */
 .statut-ouvert { background: var(--sc-danger-pale); color: var(--sc-danger); }
