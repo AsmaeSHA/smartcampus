@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import CampusMap from './CampusMap.jsx';
 import LoginForm from './LoginForm.jsx';
-import LogoutButton from './LogoutButton.jsx';
 import AdminComptes from './admin/AdminComptes.jsx';
 import ChangerMotDePasse from './ChangerMotDePasse.jsx';
 import AccueilEtudiant from './AccueilEtudiant.jsx';
@@ -9,18 +8,50 @@ import AccueilEnseignant from './AccueilEnseignant.jsx';
 import ListeEspaces from './admin/ListeEspaces.jsx';
 import DetailsEspace from './espaces/DetailsEspace.jsx';
 import MesSignalements from './signalements/MesSignalements.jsx';
-import Cloche from './Cloche.jsx';
 import MesReservations from './reservations/MesReservations.jsx';
+import Shell from './layout/Shell.jsx';
+import EnTete from './layout/EnTete.jsx';
+import Panneau from './admin/Panneau.jsx';
+
+const ONGLETS_ADMIN = ['comptes', 'espaces', 'annonces', 'signalements'];
+
+function ongletDepuis(recherche) {
+  const onglet = new URLSearchParams(recherche).get('onglet');
+  return ONGLETS_ADMIN.includes(onglet) ? onglet : 'comptes';
+}
+
+/** Page publique : le plan du campus à gauche, le formulaire à droite. */
+function PageDeConnexion({ children }) {
+  return (
+    <div className="shell">
+      <aside className="campus">
+        <p className="brand">SmartCampus</p>
+        <div className="campus-intro">
+          <h1>Tout le campus, dans une seule connexion.</h1>
+          <CampusMap />
+        </div>
+      </aside>
+      <main className="panel">{children}</main>
+    </div>
+  );
+}
 
 export default function App() {
   // undefined : vérification en cours ; null : non connecté ; objet : utilisateur connecté.
   const [utilisateur, setUtilisateur] = useState(undefined);
   const [chemin, setChemin] = useState(window.location.pathname);
+  const [recherche, setRecherche] = useState(window.location.search);
+  // Panneau latéral « Changer mon mot de passe », ouvert depuis le nom en haut ou depuis l'accueil.
+  const [motDePasseOuvert, setMotDePasseOuvert] = useState(false);
+  const [motDePasseModifie, setMotDePasseModifie] = useState(false);
 
   useEffect(() => {
-    const actualiserChemin = () => setChemin(window.location.pathname);
-    window.addEventListener('popstate', actualiserChemin);
-    return () => window.removeEventListener('popstate', actualiserChemin);
+    const actualiser = () => {
+      setChemin(window.location.pathname);
+      setRecherche(window.location.search);
+    };
+    window.addEventListener('popstate', actualiser);
+    return () => window.removeEventListener('popstate', actualiser);
   }, []);
 
   useEffect(() => {
@@ -32,202 +63,122 @@ export default function App() {
 
   function naviguer(vers) {
     window.history.pushState({}, '', vers);
-    setChemin(vers);
+    setChemin(window.location.pathname);
+    setRecherche(window.location.search);
+    window.scrollTo(0, 0);
   }
 
-    function retourAuxEspaces() {
-    if (utilisateur?.role === 'ADMINISTRATEUR') {
-      window.history.pushState({}, '', '/accueil?onglet=espaces');
-      setChemin('/accueil');
-    } else {
-      naviguer('/espaces');
+  // Corrige l'adresse sans ajouter d'entrée dans l'historique (redirections).
+  useEffect(() => {
+    if (!utilisateur || utilisateur.changerMotDePasse) return;
+    const estAdmin = utilisateur.role === 'ADMINISTRATEUR';
+    let cible = null;
+    if (chemin === '/mot-de-passe') {
+      // Ancienne adresse : on ouvre le panneau par-dessus l'accueil.
+      cible = estAdmin ? '/accueil?onglet=comptes' : '/accueil';
+      setMotDePasseModifie(false);
+      setMotDePasseOuvert(true);
+    } else if (estAdmin && chemin === '/espaces') cible = '/accueil?onglet=espaces';
+    else if (estAdmin && (chemin === '/signalements' || chemin === '/reservations')) cible = '/accueil?onglet=signalements';
+    else if (!['/accueil', '/espaces', '/reservations', '/signalements'].includes(chemin)
+      && !/^\/espaces\/\d+$/.test(chemin)) cible = '/accueil';
+    if (cible) {
+      window.history.replaceState({}, '', cible);
+      setChemin(window.location.pathname);
+      setRecherche(window.location.search);
     }
-  }
+  }, [utilisateur, chemin]);
 
-  if (utilisateur && utilisateur.changerMotDePasse) {
-    if (chemin !== '/mot-de-passe') {
-      window.history.replaceState({}, '', '/mot-de-passe');
+  const deconnexion = () => setUtilisateur(null);
+  const ouvrirMotDePasse = () => {
+    setMotDePasseModifie(false);
+    setMotDePasseOuvert(true);
+  };
+
+  // Non connecté (ou vérification en cours) : page de connexion.
+  if (!utilisateur) {
+    if (utilisateur === null && chemin !== '/connexion') {
+      window.history.replaceState({}, '', '/connexion');
     }
     return (
-      <div className="shell">
-        <aside className="campus">
-          <p className="brand">SmartCampus</p>
-          <div className="campus-intro"><h1>Tout le campus, dans une seule connexion.</h1><CampusMap /></div>
-        </aside>
-        <main className="panel">
-          <ChangerMotDePasse obligatoire onChange={() => { window.history.replaceState({}, '', '/accueil'); window.location.reload(); }} />
-        </main>
-      </div>
+      <PageDeConnexion>
+        {utilisateur === undefined ? <p className="muted">Chargement…</p> : <LoginForm />}
+      </PageDeConnexion>
     );
   }
 
-  // L'administrateur arrive sur la gestion des comptes (SC-27).
-  // Le rôle sert seulement à l'affichage : les droits sont vérifiés par le serveur (R13).
- 
-  if (utilisateur && chemin === '/mot-de-passe') {
+  // Premier mot de passe à changer : obligatoire avant tout le reste.
+  if (utilisateur.changerMotDePasse) {
+    if (chemin !== '/mot-de-passe') window.history.replaceState({}, '', '/mot-de-passe');
     return (
-      <div className="shell">
-        <aside className="campus">
-          <p className="brand">SmartCampus</p>
-          <div className="campus-intro"><h1>Tout le campus, dans une seule connexion.</h1><CampusMap /></div>
-        </aside>
-        <main className="panel">
-          <ChangerMotDePasse onChange={() => { window.history.replaceState({}, '', '/accueil'); window.location.reload(); }} />
-        </main>
-      </div>
+      <PageDeConnexion>
+        <ChangerMotDePasse obligatoire onChange={() => { window.history.replaceState({}, '', '/accueil'); window.location.reload(); }} />
+      </PageDeConnexion>
     );
   }
 
-    const correspondance = chemin.match(/^\/espaces\/(\d+)$/);
+  const estAdmin = utilisateur.role === 'ADMINISTRATEUR';
+  const estDemandeur = utilisateur.role === 'ETUDIANT' || utilisateur.role === 'ENSEIGNANT';
+  const correspondance = chemin.match(/^\/espaces\/(\d+)$/);
+  const onglet = ongletDepuis(recherche);
+  let contenu;
 
-  if (utilisateur && correspondance) {
-    return (
-      <div className="admin-shell">
-        <header className="admin-top">
-          <p className="brand">SmartCampus</p>
-          <div className="admin-user">
-            <LogoutButton onLogout={() => setUtilisateur(null)} />
-          </div>
-        </header>
-        <main className="admin-main">
-          <DetailsEspace
-            id={correspondance[1]}
-            estAdmin={utilisateur.role === 'ADMINISTRATEUR'}
-            role={utilisateur.role}
-            onRetour={retourAuxEspaces}
-            onNonConnecte={() => setUtilisateur(null)}
-            peutSignaler={utilisateur.role === 'ETUDIANT' || utilisateur.role === 'ENSEIGNANT'}
-            peutReserver={utilisateur.role === 'ETUDIANT' || utilisateur.role === 'ENSEIGNANT'}
-            onReservationCreee={() => naviguer('/reservations')}
-          />
-        </main>
-      </div>
+  if (correspondance) {
+    contenu = (
+      <DetailsEspace
+        key={correspondance[1]}
+        id={correspondance[1]}
+        estAdmin={estAdmin}
+        role={utilisateur.role}
+        onRetour={() => naviguer(estAdmin ? '/accueil?onglet=espaces' : '/espaces')}
+        onNonConnecte={deconnexion}
+        peutSignaler={estDemandeur}
+        peutReserver={estDemandeur}
+        onReservationCreee={() => naviguer('/reservations')}
+      />
     );
-  }
-
-
-  if (utilisateur && chemin === '/espaces' && utilisateur.role === 'ADMINISTRATEUR') {
-    window.history.replaceState({}, '', '/accueil?onglet=espaces');
-    setChemin('/accueil');
-  }
-
-  if (utilisateur && chemin === '/signalements' && utilisateur.role === 'ADMINISTRATEUR') {
-    window.history.replaceState({}, '', '/accueil?onglet=signalements');
-    setChemin('/accueil');
-  }
-
-  // Mes signalements : étudiant et enseignant
-  if (utilisateur && chemin === '/signalements') {
-    return (
-      <div className="admin-shell">
-        <header className="admin-top">
-          <p className="brand">SmartCampus</p>
-          <div className="admin-user">
-            <button type="button" className="bouton-clair" onClick={() => naviguer('/accueil')}>Retour à l'accueil</button>
-            <LogoutButton onLogout={() => setUtilisateur(null)} />
-          </div>
-        </header>
-        <main className="admin-main">
-          <MesSignalements onNonConnecte={() => setUtilisateur(null)} />
-        </main>
-      </div>
+  } else if (chemin === '/espaces' && !estAdmin) {
+    contenu = (
+      <>
+        <EnTete
+          surtitre="Campus"
+          titre="Espaces du campus"
+          description="Salles, amphithéâtres, bibliothèque, terrain et buvette : ouvrez une fiche pour voir les disponibilités et réserver."
+        />
+        <ListeEspaces onNonConnecte={deconnexion} />
+      </>
     );
-  }
-
-  if (utilisateur && chemin === '/reservations'
-      && (utilisateur.role === 'ETUDIANT' || utilisateur.role === 'ENSEIGNANT')) {
-    return (
-      <div className="admin-shell">
-        <header className="admin-top">
-          <p className="brand">SmartCampus</p>
-          <div className="admin-user"><Cloche /><LogoutButton onLogout={() => setUtilisateur(null)} /></div>
-        </header>
-        <main className="admin-main">
-          <MesReservations onNonConnecte={() => setUtilisateur(null)} onRetour={() => naviguer('/accueil')} />
-        </main>
-      </div>
-    );
-  }
-
-  // ⭐ 2. LISTE DES ESPACES ⭐
-  if (utilisateur && chemin === '/espaces') {
-    return (
-      <div className="admin-shell">
-        <header className="admin-top">
-          <p className="brand">SmartCampus</p>
-          <div className="admin-user">
-            <button type="button" className="bouton-clair" onClick={() => naviguer('/accueil')}>Retour à l'accueil</button>
-            <LogoutButton onLogout={() => setUtilisateur(null)} />
-          </div>
-        </header>
-        <main className="admin-main">
-          <ListeEspaces onNonConnecte={() => setUtilisateur(null)} />
-        </main>
-      </div>
-    );
-  }
-
-  if (utilisateur && utilisateur.role === 'ADMINISTRATEUR') {
-  if (chemin !== '/accueil') {
-    window.history.replaceState({}, '', '/accueil');
-    setChemin('/accueil');
-  }
-    return (
-      <div className="admin-shell">
-        <header className="admin-top">
-          <p className="brand">SmartCampus</p>
-          <div className="admin-user">
-            <Cloche />
-            <LogoutButton onLogout={() => setUtilisateur(null)} />
-          </div>
-        </header>
-        <main className="admin-main">
-          <AdminComptes emailConnecte={utilisateur.email} />
-        </main>
-      </div>
-    );
-  }
-
-
-  
-  if (utilisateur && utilisateur.role === 'ETUDIANT') {
-    return <AccueilEtudiant utilisateur={utilisateur} onChangerMotDePasse={() => naviguer('/mot-de-passe')} />;
-  }
-
-  if (utilisateur && utilisateur.role === 'ENSEIGNANT') {
-    return <AccueilEnseignant utilisateur={utilisateur} onChangerMotDePasse={() => naviguer('/mot-de-passe')} />;
-  }
-
-  if (utilisateur && chemin !== '/accueil') {
-    window.history.replaceState({}, '', '/accueil');
-  }
-  if (utilisateur === null && chemin !== '/connexion') {
-    window.history.replaceState({}, '', '/connexion');
+  } else if (chemin === '/reservations' && estDemandeur) {
+    contenu = <MesReservations onNonConnecte={deconnexion} onRetour={() => naviguer('/accueil')} />;
+  } else if (chemin === '/signalements' && estDemandeur) {
+    contenu = <MesSignalements onNonConnecte={deconnexion} />;
+  } else if (estAdmin) {
+    contenu = <AdminComptes key={onglet} onglet={onglet} emailConnecte={utilisateur.email} />;
+  } else {
+    const Accueil = utilisateur.role === 'ENSEIGNANT' ? AccueilEnseignant : AccueilEtudiant;
+    contenu = <Accueil utilisateur={utilisateur} naviguer={naviguer} onChangerMotDePasse={ouvrirMotDePasse} />;
   }
 
   return (
-    <div className="shell">
-      <aside className="campus">
-        <p className="brand">SmartCampus</p>
-        <div className="campus-intro">
-          <h1>Tout le campus, dans une seule connexion.</h1>
-          <CampusMap />
-        </div>
-      </aside>
-
-      <main className="panel">
-        {utilisateur === undefined && <p>Chargement…</p>}
-        {utilisateur === null && <LoginForm />}
-        {utilisateur && (
-          <section className="session">
-            <h2>Bienvenue{utilisateur.prenom ? `, ${utilisateur.prenom}` : ''}</h2>
-            <p>Connecté avec {utilisateur.email}</p>
-            <LogoutButton onLogout={() => setUtilisateur(null)} />
-            <button type="button" className="action" onClick={() => naviguer('/mot-de-passe')}>Changer mon mot de passe</button>
-          </section>
-        )}
-      </main>
-    </div>
+    <Shell utilisateur={utilisateur} chemin={chemin} onglet={onglet} naviguer={naviguer}
+      onDeconnexion={deconnexion} onMonCompte={ouvrirMotDePasse}>
+      {contenu}
+      {motDePasseOuvert && (
+        <Panneau
+          titre="Changer mon mot de passe"
+          sousTitre="Choisissez un mot de passe que vous n’utilisez nulle part ailleurs."
+          onFermer={() => setMotDePasseOuvert(false)}
+        >
+          {motDePasseModifie ? (
+            <div className="panneau-succes">
+              <p role="status" className="alerte alerte-succes">Votre mot de passe a été modifié.</p>
+              <button type="button" className="submit" onClick={() => setMotDePasseOuvert(false)}>Fermer</button>
+            </div>
+          ) : (
+            <ChangerMotDePasse dansPanneau onChange={() => setMotDePasseModifie(true)} />
+          )}
+        </Panneau>
+      )}
+    </Shell>
   );
 }
-

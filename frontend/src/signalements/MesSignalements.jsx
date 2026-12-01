@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BadgeStatut, LIBELLES_CATEGORIE, formaterDateHeure } from './libelles.jsx';
+import EnTete from '../layout/EnTete.jsx';
 import DetailSignalement from './DetailSignalement.jsx';
 import './signalements.css';
 
@@ -46,8 +47,13 @@ export default function MesSignalements({ onNonConnecte }) {
   }
 
   return (
-    <section className="card liste-signalements" aria-labelledby="titre-mes-signalements">
-      <h2 id="titre-mes-signalements">Mes signalements</h2>
+    <>
+    <EnTete
+      surtitre="Votre espace"
+      titre="Mes signalements"
+      description="Les problèmes que vous avez signalés et leur suivi par l’administration. Pour en signaler un nouveau, ouvrez la fiche de l’espace."
+    />
+    <section className="card liste-signalements" aria-label="Mes signalements">
       {chargement && <p className="muted">Chargement…</p>}
       {erreur && <p role="alert" className="error"><span>{erreur}</span></p>}
       {!chargement && !erreur && signalements.length === 0 && (
@@ -84,5 +90,6 @@ export default function MesSignalements({ onNonConnecte }) {
         </div>
       )}
     </section>
+    </>
   );
 }

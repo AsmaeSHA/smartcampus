@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './fiche-espace.css';
+import EnTete from '../layout/EnTete.jsx';
 import BlocagesEspace from './BlocagesEspace.jsx';
 import DisponibilitesEspace from './DisponibilitesEspace.jsx';
 import DemandesReservationsEspace from './DemandesReservationsEspace.jsx';
@@ -142,8 +143,8 @@ export default function DetailsEspace({
     return (
       <div className="fiche-page">
         <div className="fiche-simple">
-          <button type="button" className="bouton-secondaire" onClick={retour}>
-            ← Retour aux espaces
+          <button type="button" className="sc-retour" onClick={retour}>
+            <span aria-hidden="true">←</span> Tous les espaces
           </button>
           {chargement && <p className="vide">Chargement de la fiche…</p>}
           {!chargement && erreur && <p role="alert" className="error"><span>{erreur}</span></p>}
@@ -161,37 +162,38 @@ export default function DetailsEspace({
 
   return (
     <div className="fiche-page" style={{ '--accent': accent, '--accent-clair': accentClair }}>
-      <header className="fiche-hero">
-        <div className="fiche-hero-contenu">
-          <div>
-            <p className="fiche-eyebrow">Espaces</p>
-            <h1>Fiche de salle</h1>
-            <p className="fiche-sous-titre">{espace.nom} · {espace.code}</p>
-          </div>
-          <div className="fiche-hero-actions">
-            <button type="button" className="bouton-menthe" onClick={() => setBientot((visible) => !visible)}>
-              Voir les disponibilités
+      <EnTete
+        retour="Tous les espaces"
+        onRetour={retour}
+        surtitre={libelleType}
+        titre={espace.nom}
+        actions={
+          <>
+            <button type="button" className={bientot ? 'bouton-secondaire actif' : 'bouton-secondaire'}
+              aria-expanded={bientot} onClick={() => setBientot((visible) => !visible)}>
+              {bientot ? 'Masquer les disponibilités' : 'Voir les disponibilités'}
             </button>
+            {peutSignaler && (
+              <button type="button" className="bouton-secondaire" onClick={() => setSignalementOuvert(true)}>
+                Signaler un problème
+              </button>
+            )}
             {peutReserver && actif && (
               <button type="button" className="bouton-menthe" onClick={() => setReservationOuverte(true)}>
                 Demander une réservation
               </button>
             )}
-            {peutSignaler && (
-              <button type="button" className="bouton-menthe" onClick={() => setSignalementOuvert(true)}>
-                Signaler un problème
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="fiche-onglets">
-          <button type="button" className="fiche-onglet" onClick={retour}>
-            ← Retour aux espaces
-          </button>
-          <span className="fiche-onglet fiche-onglet-actif" aria-current="page">Fiche de salle</span>
-        </div>
-      </header>
+          </>
+        }
+      >
+        <p className="fiche-sous-titre">
+          <span className="fiche-code">{espace.code}</span>
+          <span className={`${classeEtat} fiche-etat`}>
+            <span className="point" aria-hidden="true" />
+            {libelleStatut}
+          </span>
+        </p>
+      </EnTete>
 
       <div className="fiche-contenu">
         {reservationOuverte && (
@@ -204,17 +206,6 @@ export default function DetailsEspace({
         {signalementOuvert && (
           <SignalerProbleme espace={espace} onFermer={() => setSignalementOuvert(false)} />
         )}
-        <section className="fiche-identite" aria-label="Identité de l’espace">
-          <span className="fiche-badge-type"><Icone taille={28}>{iconeType}</Icone></span>
-          <div className="fiche-identite-texte">
-            <p className="fiche-type">{libelleType}</p>
-            <h2>{espace.nom}</h2>
-          </div>
-          <span className={`${classeEtat} fiche-etat`}>
-            <span className="point" aria-hidden="true" />
-            {libelleStatut}
-          </span>
-        </section>
 
         <ul className="fiche-tuiles">
           <li className="fiche-tuile">

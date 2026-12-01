@@ -1,0 +1,548 @@
+/* =========================================================================
+   Design SmartCampus : clair, sobre et lisible.
+   Importé en dernier (main.jsx) : il donne le même style à toutes les pages
+   en s'appuyant sur les classes existantes. Pour changer une couleur
+   partout, il suffit de modifier les variables ci-dessous.
+   ========================================================================= */
+
+:root {
+  /* Les couleurs d'origine de SmartCampus : vert profond, menthe et une touche d'orange */
+  --sc-fond: #eef1ea;
+  --sc-surface: #ffffff;
+  --sc-trait: #dde5de;
+  --sc-trait-fort: #c5d1c8;
+  --sc-texte: #14312e;
+  --sc-texte-doux: #4b6360;
+  --sc-primaire: #14312e;        /* boutons principaux, logo */
+  --sc-primaire-fonce: #1d4541;  /* survol des boutons principaux */
+  --sc-lien: #0f6b4a;            /* liens, onglet actif, icônes */
+  --sc-primaire-pale: #e2f6ea;   /* fonds menthe */
+  --sc-orange: #e0653a;          /* touches d'accent (cloche, logo) */
+  --sc-surtitre: #b8461f;        /* petits titres en orange lisible */
+  --sc-succes: #116b45;
+  --sc-succes-pale: #e1f5ea;
+  --sc-alerte: #9a4a17;
+  --sc-alerte-pale: #fdece2;
+  --sc-danger: #a8321c;
+  --sc-danger-pale: #fbe9e5;
+  --sc-rayon: 14px;
+  --sc-rayon-petit: 10px;
+  --sc-ombre: 0 1px 2px rgba(20, 49, 46, 0.05), 0 4px 14px rgba(20, 49, 46, 0.06);
+  --sc-ombre-haute: 0 2px 6px rgba(20, 49, 46, 0.07), 0 14px 32px rgba(20, 49, 46, 0.11);
+  --sc-courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.admin-shell,
+.sc-app {
+  --vert-nuit: #041f17;
+  --vert-foret: var(--sc-primaire);
+  --emeraude: var(--sc-lien);
+  --emeraude-vif: #1f9467;
+  --menthe: #8fe0b4;
+  --menthe-pale: var(--sc-primaire-pale);
+  --fond: var(--sc-fond);
+  --surface: var(--sc-surface);
+  --trait: var(--sc-trait);
+  --trait-doux: #eef1f6;
+  --texte: var(--sc-texte);
+  --texte-doux: var(--sc-texte-doux);
+  --danger: var(--sc-danger);
+  --danger-pale: var(--sc-danger-pale);
+  --ombre: var(--sc-ombre);
+  background: var(--sc-fond);
+}
+
+body {
+  background: var(--sc-fond);
+  color: var(--sc-texte);
+}
+
+::selection { background: #c9eed8; }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid rgba(15, 107, 74, 0.45);
+  outline-offset: 2px;
+}
+
+/* ---------- Animations douces ---------- */
+@keyframes sc-monter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sc-deplier {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sc-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(224, 101, 58, 0.5); }
+  70% { box-shadow: 0 0 0 7px rgba(224, 101, 58, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(224, 101, 58, 0); }
+}
+
+.sc-page > *,
+.sc-accueil > *,
+.admin-contenu > *,
+.fiche-contenu > * { animation: sc-monter 0.45s var(--sc-courbe) backwards; }
+
+.sc-page > :nth-child(2), .sc-accueil > :nth-child(2), .admin-contenu > :nth-child(2), .fiche-contenu > :nth-child(2) { animation-delay: 0.05s; }
+.sc-page > :nth-child(3), .sc-accueil > :nth-child(3), .admin-contenu > :nth-child(3), .fiche-contenu > :nth-child(3) { animation-delay: 0.1s; }
+.sc-page > :nth-child(n + 4), .sc-accueil > :nth-child(n + 4), .admin-contenu > :nth-child(n + 4), .fiche-contenu > :nth-child(n + 4) { animation-delay: 0.15s; }
+
+/* ---------- Cartes ---------- */
+.card,
+.role-card,
+.liste-comptes,
+.liste-espaces,
+.fiche-tuile,
+.fiche-blocages,
+.fiche-disponibilites,
+.import-comptes,
+.annonces-publiques,
+.reservation-formulaire,
+.signalement-carte,
+.detail-signalement {
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-trait);
+  border-radius: var(--sc-rayon);
+  box-shadow: var(--sc-ombre);
+}
+
+.card, .role-card { padding: 22px 24px; }
+
+.card h2,
+.role-card h2,
+.fiche-blocages h2,
+.fiche-disponibilites h2,
+.annonces-publiques h2 {
+  margin: 0;
+  color: var(--sc-texte);
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.eyebrow,
+.surtitre,
+.fiche-eyebrow,
+.fiche-type {
+  color: var(--sc-surtitre);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.muted, .vide { color: var(--sc-texte-doux); }
+
+/* ---------- Boutons ---------- */
+.sc-app .submit,
+.sc-app .action,
+.sc-app .bouton-menthe,
+.sc-app .bouton-clair,
+.sc-app .bouton-secondaire,
+.sc-app .bouton-ligne,
+.sc-app .role-link-button,
+.sc-app .logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--sc-rayon-petit);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s, transform 0.12s;
+}
+
+.sc-app .submit:active,
+.sc-app .action:active,
+.sc-app .bouton-menthe:active,
+.sc-app .bouton-clair:active,
+.sc-app .bouton-secondaire:active,
+.sc-app .bouton-ligne:active,
+.sc-app .logout:active { transform: scale(0.98); }
+
+/* Principal : vert foncé plein */
+.sc-app .submit,
+.sc-app .bouton-menthe,
+.sc-app .panneau .submit,
+.sc-app .import-form .action {
+  border: 1px solid var(--sc-primaire);
+  background: var(--sc-primaire);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(20, 49, 46, 0.2);
+}
+
+.sc-app .submit:hover:not(:disabled),
+.sc-app .bouton-menthe:hover:not(:disabled),
+.sc-app .panneau .submit:hover:not(:disabled),
+.sc-app .import-form .action:hover:not(:disabled) {
+  border-color: var(--sc-primaire-fonce);
+  background: var(--sc-primaire-fonce);
+  box-shadow: 0 6px 16px rgba(20, 49, 46, 0.22);
+}
+
+.sc-app .submit:disabled,
+.sc-app .bouton-menthe:disabled { opacity: 0.6; cursor: wait; }
+
+/* Secondaire : contour */
+.sc-app .action,
+.sc-app .bouton-clair,
+.sc-app .bouton-secondaire,
+.sc-app .bouton-ligne,
+.sc-app .role-link-button,
+.sc-app .logout {
+  border: 1px solid var(--sc-trait-fort);
+  background: var(--sc-surface);
+  color: var(--sc-texte);
+}
+
+.sc-app .action:hover:not(:disabled),
+.sc-app .bouton-clair:hover:not(:disabled),
+.sc-app .bouton-secondaire:hover:not(:disabled),
+.sc-app .bouton-ligne:hover:not(:disabled),
+.sc-app .role-link-button:hover,
+.sc-app .logout:hover:not(:disabled) {
+  border-color: #9fd7b8;
+  background: var(--sc-primaire-pale);
+  color: var(--sc-lien);
+}
+
+.sc-app .bouton-secondaire.actif { border-color: var(--sc-lien); background: var(--sc-primaire-pale); color: var(--sc-lien); }
+
+.sc-app .action.danger,
+.sc-app .bouton-ligne.danger,
+.sc-app .bouton-danger { color: var(--sc-danger); }
+
+.sc-app .action.danger:hover:not(:disabled),
+.sc-app .bouton-ligne.danger:hover:not(:disabled) {
+  border-color: #f3b6af;
+  background: var(--sc-danger-pale);
+  color: var(--sc-danger);
+}
+
+.sc-app .logout { min-height: 36px; padding: 0 12px; font-size: 0.85rem; }
+
+/* Boutons compacts dans les tableaux et les listes */
+.sc-app :is(.liste-comptes,
+.sc-app .liste-espaces,
+.sc-app .liste-signalements,
+.sc-app .fiche-blocages) td :is(.action,
+.sc-app .bouton-ligne),
+.sc-app .bouton-ligne {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.82rem;
+}
+
+/* ---------- Champs de formulaire (encadrés, plus lisibles) ---------- */
+.sc-app .field label,
+.sc-app .reservation-formulaire label,
+.sc-app .reservation-annulation label {
+  color: var(--sc-texte);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sc-app .field input,
+.sc-app .field select,
+.sc-app .field textarea,
+.sc-app .panneau input,
+.sc-app .panneau select,
+.sc-app .reservation-formulaire input,
+.sc-app .reservation-formulaire textarea,
+.sc-app .reservation-annulation textarea,
+.sc-app .fiche-blocages input,
+.sc-app .fiche-blocages textarea,
+.sc-app .fiche-disponibilites input,
+.sc-app .admin-annonces input,
+.sc-app .admin-annonces textarea,
+.sc-app .admin-annonces select,
+.sc-app .recherche input,
+.sc-app .filtre-etat,
+.sc-app .liste-espaces select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--sc-trait-fort);
+  border-radius: var(--sc-rayon-petit);
+  background: var(--sc-surface);
+  color: var(--sc-texte);
+  font: inherit;
+  font-size: 0.93rem;
+  box-shadow: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.sc-app .recherche input { padding-left: 36px; }
+.sc-app .filtre-etat,
+.sc-app .liste-espaces select { width: auto; }
+
+.sc-app :is(.field,
+.sc-app .panneau,
+.sc-app .reservation-formulaire,
+.sc-app .reservation-annulation,
+.sc-app .fiche-blocages,
+.sc-app .fiche-disponibilites,
+.sc-app .admin-annonces) :is(input,
+.sc-app select,
+.sc-app textarea):focus,
+.sc-app .recherche input:focus,
+.sc-app .filtre-etat:focus {
+  border-color: var(--sc-lien);
+  box-shadow: 0 0 0 4px rgba(15, 107, 74, 0.14);
+  outline: none;
+}
+
+/* ---------- Tableaux ---------- */
+:is(.liste-comptes, .liste-espaces, .liste-signalements) table { border-collapse: collapse; width: 100%; }
+
+:is(.liste-comptes, .liste-espaces, .liste-signalements) th {
+  background: #f8fafc;
+  color: var(--sc-texte-doux);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+:is(.liste-comptes, .liste-espaces, .liste-signalements) tbody tr { transition: background 0.15s; }
+:is(.liste-comptes, .liste-espaces, .liste-signalements) tbody tr:hover { background: #f5faf6; }
+
+.table-scroll, .table-responsive { position: relative; max-width: 100%; overflow-x: auto; }
+
+/* ---------- Badges ---------- */
+.badge, .type-espace, .statut-signalement, .reservation-statut, .role-badge {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.role-etudiant,
+.role-enseignant { background: var(--sc-primaire-pale); color: var(--sc-lien); }
+.role-administrateur { background: var(--sc-primaire); color: #fff; }
+.avatar-etudiant,
+.avatar-enseignant { background: var(--sc-primaire-pale); color: var(--sc-lien); }
+.avatar-administrateur { background: var(--sc-primaire); color: #fff; }
+
+.etat-actif { color: var(--sc-succes); }
+.etat-actif .point { background: #1f9467; box-shadow: 0 0 0 3px rgba(31, 148, 103, 0.16); }
+
+/* ---------- Tuiles de l'administration ---------- */
+.tuile {
+  border: 1px solid var(--sc-trait);
+  border-radius: var(--sc-rayon);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-ombre);
+  transition: transform 0.2s var(--sc-courbe), box-shadow 0.2s, border-color 0.2s;
+}
+
+.tuile:hover { transform: translateY(-2px); box-shadow: var(--sc-ombre-haute); }
+.tuile.active { border-color: var(--sc-lien); box-shadow: 0 0 0 3px rgba(15, 107, 74, 0.12); }
+.tuile-nombre { color: var(--sc-texte); }
+
+/* ---------- Messages ---------- */
+.alerte { border-radius: var(--sc-rayon-petit); animation: sc-deplier 0.25s var(--sc-courbe) both; }
+.alerte-succes { background: var(--sc-succes-pale); border-color: #b8e2c9; color: #0f5e3a; }
+.alerte-erreur, .error { color: var(--sc-danger); }
+
+/* ---------- Panneau latéral (création de compte, d'espace…) ---------- */
+.panneau-fond { background: rgba(20, 32, 51, 0.35); }
+.panneau { box-shadow: -12px 0 40px rgba(20, 32, 51, 0.18); }
+
+.panneau-entete {
+  background: var(--sc-surface);
+  color: var(--sc-texte);
+  border-bottom: 1px solid var(--sc-trait);
+}
+
+.panneau-entete h2 { font-family: var(--serif); font-weight: 500; font-size: 1.5rem; color: var(--sc-texte); }
+.panneau-entete p { color: var(--sc-texte-doux); }
+
+.panneau-fermer {
+  border-color: var(--sc-trait-fort);
+  background: var(--sc-surface);
+  color: var(--sc-texte);
+}
+
+.panneau-fermer:hover { background: var(--sc-fond); }
+
+/* ---------- Cloche des notifications ---------- */
+.cloche-bouton {
+  border: 1px solid var(--sc-trait);
+  border-radius: 999px;
+  background: var(--sc-surface);
+  color: var(--sc-texte);
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.cloche-bouton:hover { background: var(--sc-primaire-pale); border-color: #9fd7b8; }
+
+.cloche-badge {
+  background: var(--sc-orange);
+  color: #fff;
+  border: 2px solid #fff;
+  animation: sc-pulse 2s infinite;
+}
+
+.cloche-panneau {
+  border: 1px solid var(--sc-trait);
+  border-radius: var(--sc-rayon);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-ombre-haute);
+  transform-origin: top right;
+  animation: sc-deplier 0.2s var(--sc-courbe) both;
+}
+
+.cloche-titre { border-bottom-color: var(--sc-trait); }
+.cloche-item:hover { background: var(--sc-fond); }
+.cloche-item.non-lue { background: var(--sc-primaire-pale); }
+
+/* ---------- Accueil : profil et sécurité ---------- */
+.role-content-grid { gap: 16px; }
+
+.role-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+
+.profil-info {
+  border: 1px solid var(--sc-trait);
+  border-radius: var(--sc-rayon-petit);
+  background: #f8fafc;
+}
+
+.profil-info span, .profil-email span { color: var(--sc-texte-doux); font-size: 0.78rem; }
+.profil-info strong, .profil-email strong { color: var(--sc-texte); }
+
+.account-card .bouton-secondaire { margin-top: 12px; }
+
+/* ---------- Annonces ---------- */
+.annonces-publiques { padding: 20px 24px; }
+
+.annonces-publiques article,
+.annonce-publique {
+  border: 1px solid var(--sc-trait);
+  border-left: 4px solid var(--sc-orange);
+  border-radius: var(--sc-rayon-petit);
+  background: #fbfcfa;
+}
+
+/* ---------- Fiche d'un espace ---------- */
+.fiche-page { display: flex; flex-direction: column; gap: 24px; }
+
+.fiche-sous-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0;
+  color: var(--sc-texte-doux);
+}
+
+.fiche-code {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #eef1ea;
+  color: var(--sc-texte);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.fiche-etat { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--sc-succes-pale); font-size: 0.82rem; font-weight: 600; }
+.etat-inactif.fiche-etat { background: var(--sc-alerte-pale); color: var(--sc-alerte); }
+
+.fiche-contenu {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fiche-tuiles { gap: 14px; margin: 0; }
+
+.fiche-tuile {
+  border-left: 1px solid var(--sc-trait);
+  transition: transform 0.2s var(--sc-courbe), box-shadow 0.2s;
+}
+
+.fiche-tuile:hover { transform: translateY(-2px); box-shadow: var(--sc-ombre-haute); }
+
+.fiche-icone { border-radius: 10px; }
+.fiche-libelle { color: var(--sc-texte-doux); }
+.fiche-valeur { color: var(--sc-texte); }
+
+.fiche-blocages,
+.fiche-disponibilites { padding: 22px 24px; }
+
+/* ---------- Réservations ---------- */
+.reservations-page { display: flex; flex-direction: column; gap: 20px; max-width: none; margin: 0; padding: 0; }
+.reservations-liste { display: grid; gap: 14px; }
+
+.reservation-item { transition: transform 0.2s var(--sc-courbe), box-shadow 0.2s; }
+.reservation-item:hover { transform: translateY(-2px); box-shadow: var(--sc-ombre-haute); }
+.reservation-item h2 { font-size: 1.1rem; }
+.reservation-item p { color: var(--sc-texte-doux); }
+.reservation-item p strong { color: var(--sc-texte); }
+
+.statut-confirmee { background: var(--sc-succes-pale); color: var(--sc-succes); }
+.statut-en_attente { background: var(--sc-alerte-pale); color: var(--sc-alerte); }
+.statut-refusee, .statut-annulee { background: var(--sc-danger-pale); color: var(--sc-danger); }
+
+/* ---------- Signalements ---------- */
+.statut-ouvert { background: var(--sc-danger-pale); color: var(--sc-danger); }
+.statut-en_cours { background: var(--sc-alerte-pale); color: var(--sc-alerte); }
+.statut-resolu { background: var(--sc-succes-pale); color: var(--sc-succes); }
+.statut-ferme { background: #eef1ea; color: var(--sc-texte-doux); }
+.fil-commentaires { border-left-color: #b5e3c9; }
+.detail-entete h2 { font-family: var(--serif); font-weight: 500; }
+
+/* ---------- Mot de passe (dans l'application) ---------- */
+.sc-page .password-card {
+  padding: 28px;
+  border: 1px solid var(--sc-trait);
+  border-radius: var(--sc-rayon);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-ombre);
+}
+
+/* ---------- Fiche d'un espace : une seule couleur pour tous les types ---------- */
+.fiche-page {
+  --accent: var(--sc-lien) !important;
+  --accent-clair: var(--sc-primaire-pale) !important;
+}
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 720px) {
+  .card, .role-card, .fiche-blocages, .fiche-disponibilites, .annonces-publiques { padding: 18px; }
+  .liste-comptes td.actions { display: flex; flex-wrap: wrap; gap: 6px; white-space: normal; }
+}
+
+/* Respect du réglage « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Administration : en-tête puis contenu, l'un sous l'autre ---------- */
+.admin-comptes { display: flex; flex-direction: column; gap: 24px; }
+
+.admin-contenu {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.role-content-grid,
+.annonces-publiques { margin: 0; }

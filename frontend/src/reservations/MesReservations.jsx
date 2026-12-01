@@ -1,3 +1,4 @@
+import EnTete from '../layout/EnTete.jsx';
 import { useEffect, useState } from 'react';
 
 const LIBELLES = { EN_ATTENTE: 'En attente', CONFIRMEE: 'Confirmée', REFUSEE: 'Refusée', ANNULEE: 'Annulée' };
@@ -65,10 +66,11 @@ export default function MesReservations({ onNonConnecte, onRetour }) {
 
   return (
     <section className="reservations-page">
-      <div className="reservations-entete">
-        <div><p className="eyebrow">VOTRE ESPACE</p><h1>Mes réservations</h1><p>Consultez vos demandes et annulez-les au moins 24 h avant le début.</p></div>
-        <button type="button" className="bouton-secondaire" onClick={onRetour}>Retour à l’accueil</button>
-      </div>
+      <EnTete
+        surtitre="Votre espace"
+        titre="Mes réservations"
+        description="Consultez vos demandes et annulez-les au moins 24 h avant le début."
+      />
       {erreur && <p className="error" role="alert">{erreur}</p>}
       {chargement && <p className="muted">Chargement des réservations…</p>}
       {!chargement && reservations.length === 0 && <p className="role-card">Vous n’avez pas encore de demande de réservation.</p>}
