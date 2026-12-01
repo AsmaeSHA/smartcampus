@@ -58,6 +58,23 @@ public class Reservation {
     @Column(name = "annulee_le")
     private LocalDateTime annuleeLe;
 
+    /** Personne qui a annulé : le demandeur ou un administrateur (vide si l'annulation est ancienne). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "annule_par")
+    private User annulePar;
+
+    /** Administrateur qui a validé ou refusé la demande (SC-22, SC-23). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "decide_par")
+    private User decidePar;
+
+    @Column(name = "decide_le")
+    private LocalDateTime decideLe;
+
+    /** Motif du refus (obligatoire), ou motif du refus automatique « Créneau déjà confirmé » (R9). */
+    @Column(name = "motif_decision", length = 500)
+    private String motifDecision;
+
     protected Reservation() {
     }
 
@@ -76,9 +93,27 @@ public class Reservation {
         statut = StatutReservation.CONFIRMEE;
     }
 
+    /** SC-22 : l'administrateur valide la demande ; on garde qui a décidé et quand. */
+    public void confirmer(User administrateur) {
+        confirmer();
+        decidePar = administrateur;
+        decideLe = LocalDateTime.now();
+    }
+
     public void refuser() {
         verifierEnAttente();
         statut = StatutReservation.REFUSEE;
+    }
+
+    /** SC-23 : l'administrateur refuse la demande avec un motif obligatoire. */
+    public void refuser(User administrateur, String motif) {
+        if (motif == null || motif.isBlank()) {
+            throw new ReservationInvalideException("Le motif du refus est obligatoire");
+        }
+        refuser();
+        decidePar = administrateur;
+        decideLe = LocalDateTime.now();
+        motifDecision = motif.trim();
     }
 
     public void annuler(String raison) {
@@ -88,6 +123,20 @@ public class Reservation {
         statut = StatutReservation.ANNULEE;
         raisonAnnulation = raison;
         annuleeLe = LocalDateTime.now();
+    }
+
+    /** Annulation en gardant son auteur (demandeur, administrateur, ou blocage de la salle). */
+    public void annuler(String raison, User auteur) {
+        annuler(raison);
+        annulePar = auteur;
+    }
+
+    /** SC-131 : une réservation confirmée dont l'heure de fin est passée devient TERMINEE. */
+    public void terminer() {
+        if (statut != StatutReservation.CONFIRMEE) {
+            throw new ReservationInvalideException("Seule une réservation confirmée peut être terminée");
+        }
+        statut = StatutReservation.TERMINEE;
     }
 
     private void verifierEnAttente() {
@@ -121,4 +170,8 @@ public class Reservation {
     public LocalDateTime getCreeLe() { return creeLe; }
     public LocalDateTime getModifieLe() { return modifieLe; }
     public LocalDateTime getAnnuleeLe() { return annuleeLe; }
+    public User getAnnulePar() { return annulePar; }
+    public User getDecidePar() { return decidePar; }
+    public LocalDateTime getDecideLe() { return decideLe; }
+    public String getMotifDecision() { return motifDecision; }
 }

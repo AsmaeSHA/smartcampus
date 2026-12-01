@@ -1,7 +1,7 @@
 import EnTete from '../layout/EnTete.jsx';
 import { useEffect, useState } from 'react';
 
-const LIBELLES = { EN_ATTENTE: 'En attente', CONFIRMEE: 'Confirmée', REFUSEE: 'Refusée', ANNULEE: 'Annulée' };
+const LIBELLES = { EN_ATTENTE: 'En attente', CONFIRMEE: 'Confirmée', REFUSEE: 'Refusée', ANNULEE: 'Annulée', TERMINEE: 'Terminée' };
 
 async function lireReponse(response) {
   const texte = await response.text();
