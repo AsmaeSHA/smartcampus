@@ -13,7 +13,7 @@ import Shell from './layout/Shell.jsx';
 import EnTete from './layout/EnTete.jsx';
 import Panneau from './admin/Panneau.jsx';
 
-const ONGLETS_ADMIN = ['comptes', 'espaces', 'annonces', 'signalements'];
+const ONGLETS_ADMIN = ['comptes', 'espaces', 'reservations', 'annonces', 'signalements'];
 
 function ongletDepuis(recherche) {
   const onglet = new URLSearchParams(recherche).get('onglet');

@@ -1,10 +1,13 @@
 package ma.ensakhouribga.smartcampus.reservation;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import ma.ensakhouribga.smartcampus.auth.UtilisateurCourant;
 import ma.ensakhouribga.smartcampus.espace.EspaceIntrouvableException;
+import ma.ensakhouribga.smartcampus.user.User;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,9 +25,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class ReservationAdminController {
 
     private final ReservationService reservationService;
+    private final UtilisateurCourant utilisateurCourant;
 
-    public ReservationAdminController(ReservationService reservationService) {
+    public ReservationAdminController(
+            ReservationService reservationService, UtilisateurCourant utilisateurCourant) {
         this.reservationService = reservationService;
+        this.utilisateurCourant = utilisateurCourant;
+    }
+
+    /** Onglet « Réservations » : toutes les réservations, ou seulement celles d'un statut. */
+    @GetMapping("/reservations")
+    public List<ReservationResume> lister(@RequestParam(required = false) StatutReservation statut) {
+        return reservationService.listerPourAdmin(statut);
     }
 
     @GetMapping("/espaces/{espaceId}/reservations-confirmees")
@@ -43,8 +55,19 @@ public class ReservationAdminController {
     @PatchMapping("/reservations/{id}/statut")
     public ResponseEntity<ReservationResume> changerStatut(
             @PathVariable Long id,
-            @Valid @RequestBody ChangerReservationStatutRequest demande) {
-        return ResponseEntity.ok(reservationService.changerStatutAdmin(id, demande.statut()));
+            @Valid @RequestBody ChangerReservationStatutRequest demande,
+            HttpServletRequest request) {
+        return ResponseEntity.ok(
+                reservationService.changerStatutAdmin(id, demande.statut(), administrateur(request)));
+    }
+
+    private User administrateur(HttpServletRequest request) {
+        return utilisateurCourant.depuis(request).orElseThrow();
+    }
+
+    @ExceptionHandler(DecisionInterditeException.class)
+    ResponseEntity<Map<String, String>> decisionInterdite(DecisionInterditeException exception) {
+        return erreur(HttpStatus.FORBIDDEN, exception.getMessage());
     }
 
     @ExceptionHandler(ReservationIntrouvableException.class)

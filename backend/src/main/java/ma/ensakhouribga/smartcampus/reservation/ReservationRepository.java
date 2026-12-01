@@ -53,6 +53,27 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("debut") LocalDateTime debut,
             @Param("fin") LocalDateTime fin);
 
+    /** R9 : les autres demandes en attente du même espace qui chevauchent le créneau validé. */
+    @Query("""
+            select r from Reservation r
+            where r.espace.id = :espaceId
+              and r.id <> :reservationId
+              and r.statut = ma.ensakhouribga.smartcampus.reservation.StatutReservation.EN_ATTENTE
+              and r.debut < :fin
+              and r.fin > :debut
+            order by r.debut
+            """)
+    List<Reservation> trouverAutresEnAttenteChevauchant(
+            @Param("espaceId") Long espaceId,
+            @Param("reservationId") Long reservationId,
+            @Param("debut") LocalDateTime debut,
+            @Param("fin") LocalDateTime fin);
+
+    /** Onglet admin « Réservations » : filtre par statut, les plus proches d'abord. */
+    List<Reservation> findByStatutOrderByDebutAsc(StatutReservation statut);
+
+    List<Reservation> findAllByOrderByDebutDesc();
+
     List<Reservation> findByDemandeurIdOrderByCreeLeDesc(Long demandeurId);
 
     Optional<Reservation> findByIdAndDemandeurId(Long id, Long demandeurId);

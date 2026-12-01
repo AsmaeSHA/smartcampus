@@ -301,9 +301,9 @@ body {
 }
 
 /* ---------- Tableaux ---------- */
-:is(.liste-comptes, .liste-espaces, .liste-signalements) table { border-collapse: collapse; width: 100%; }
+:is(.liste-comptes, .liste-espaces, .liste-signalements, .liste-reservations) table { border-collapse: collapse; width: 100%; }
 
-:is(.liste-comptes, .liste-espaces, .liste-signalements) th {
+:is(.liste-comptes, .liste-espaces, .liste-signalements, .liste-reservations) th {
   background: #f8fafc;
   color: var(--sc-texte-doux);
   font-size: 0.74rem;
@@ -312,8 +312,8 @@ body {
   text-transform: uppercase;
 }
 
-:is(.liste-comptes, .liste-espaces, .liste-signalements) tbody tr { transition: background 0.15s; }
-:is(.liste-comptes, .liste-espaces, .liste-signalements) tbody tr:hover { background: #f5faf6; }
+:is(.liste-comptes, .liste-espaces, .liste-signalements, .liste-reservations) tbody tr { transition: background 0.15s; }
+:is(.liste-comptes, .liste-espaces, .liste-signalements, .liste-reservations) tbody tr:hover { background: #f5faf6; }
 
 .table-scroll, .table-responsive { position: relative; max-width: 100%; overflow-x: auto; }
 
