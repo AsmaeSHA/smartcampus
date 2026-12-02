@@ -14,6 +14,14 @@ function datesInitiales() {
   return { debut: dateLocale(debut), fin: dateLocale(fin) };
 }
 
+function debutMinReservation() {
+  return dateLocale(new Date(Date.now() + 8 * 60 * 60_000 + 60_000));
+}
+
+function debutMaxReservation() {
+  return dateLocale(new Date(Date.now() + 30 * 24 * 60 * 60_000));
+}
+
 async function lireMessageErreur(response, messageParDefaut) {
   if (response.status === 404) {
     return "L’API des réservations est absente du backend actif (404). Arrêtez puis redémarrez le backend depuis ce dépôt.";
@@ -30,8 +38,10 @@ async function lireMessageErreur(response, messageParDefaut) {
   return `${messageParDefaut} (HTTP ${response.status}).`;
 }
 
-export default function DemanderReservation({ espace, onFermer, onCreee }) {
-  const initiales = datesInitiales();
+export default function DemanderReservation({ espace, creneauInitial, onFermer, onCreee }) {
+  const initiales = creneauInitial || datesInitiales();
+  const minimumReservation = debutMinReservation();
+  const maximumReservation = debutMaxReservation();
   const [debut, setDebut] = useState(initiales.debut);
   const [fin, setFin] = useState(initiales.fin);
   const [justification, setJustification] = useState('');
@@ -74,8 +84,8 @@ export default function DemanderReservation({ espace, onFermer, onCreee }) {
       </div>
       <form className="reservation-form" onSubmit={soumettre}>
         <div className="reservation-dates">
-          <label>Début<input type="datetime-local" value={debut} onChange={e => setDebut(e.target.value)} required /></label>
-          <label>Fin<input type="datetime-local" value={fin} onChange={e => setFin(e.target.value)} required /></label>
+          <label>Début<input type="datetime-local" min={minimumReservation} max={maximumReservation} value={debut} onChange={e => setDebut(e.target.value)} required /></label>
+          <label>Fin<input type="datetime-local" min={debut} value={fin} onChange={e => setFin(e.target.value)} required /></label>
         </div>
         <p className="reservation-aide">Réservation au moins 8 h et au plus 30 jours à l’avance, du lundi au samedi, entre 08:00 et 20:00.</p>
         <label>Justification<textarea value={justification} onChange={e => setJustification(e.target.value)} maxLength={1000} rows={4} required placeholder="Expliquez le motif de votre demande." /></label>

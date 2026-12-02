@@ -7,6 +7,7 @@ import EquipementsEspace from './EquipementsEspace.jsx';
 import DemandesReservationsEspace from './DemandesReservationsEspace.jsx';
 import SignalerProbleme from '../signalements/SignalerProbleme.jsx';
 import DemanderReservation from '../reservations/DemanderReservation.jsx';
+import CreneauxEspace from '../reservations/CreneauxEspace.jsx';
 
 // Fiche de salle (SC-15) : code, nom, type, état, dates, et accès aux disponibilités (SC-87).
 // Même habillage que la page d'administration. Chaque type d'espace a sa couleur et son icône.
@@ -93,6 +94,7 @@ export default function DetailsEspace({
   const [bientot, setBientot] = useState(false);
   const [signalementOuvert, setSignalementOuvert] = useState(false);
   const [reservationOuverte, setReservationOuverte] = useState(false);
+  const [creneauInitial, setCreneauInitial] = useState(null);
 
   const nonConnecteRef = useRef(onNonConnecte);
   nonConnecteRef.current = onNonConnecte;
@@ -180,7 +182,7 @@ export default function DetailsEspace({
               </button>
             )}
             {peutReserver && actif && (
-              <button type="button" className="bouton-menthe" onClick={() => setReservationOuverte(true)}>
+              <button type="button" className="bouton-menthe" onClick={() => { setCreneauInitial(null); setReservationOuverte(true); }}>
                 Demander une réservation
               </button>
             )}
@@ -197,9 +199,15 @@ export default function DetailsEspace({
       </EnTete>
 
       <div className="fiche-contenu">
+        {bientot && peutReserver && (
+          <CreneauxEspace espaceId={espace.id} onNonConnecte={onNonConnecte}
+            onChoisir={creneau => { setCreneauInitial(creneau); setReservationOuverte(true); }} />
+        )}
         {reservationOuverte && (
           <DemanderReservation
+            key={creneauInitial?.debut || 'defaut'}
             espace={espace}
+            creneauInitial={creneauInitial}
             onFermer={() => setReservationOuverte(false)}
             onCreee={onReservationCreee}
           />

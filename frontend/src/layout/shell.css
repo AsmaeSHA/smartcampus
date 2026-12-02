@@ -21,13 +21,13 @@
 }
 
 .sc-barre-interieur {
-  max-width: 1200px;
+  max-width: 1440px;
   margin: 0 auto;
   min-height: 64px;
   padding: 0 24px;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 16px;
 }
 
 .sc-marque {
@@ -61,16 +61,21 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
+
+.sc-nav::-webkit-scrollbar { display: none; }
 
 .sc-nav-lien {
   position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 8px;
   border-radius: 10px;
   color: var(--sc-texte-doux);
   font-size: 0.93rem;
@@ -92,6 +97,7 @@
   align-items: center;
   gap: 10px;
   margin-left: auto;
+  flex: 0 0 auto;
 }
 
 .sc-utilisateur {
@@ -272,6 +278,12 @@
   .sc-utilisateur-texte { display: none; }
   .sc-raccourcis { grid-template-columns: 1fr; }
   .sc-page { padding: 24px 16px 40px; }
+}
+
+@media (min-width: 901px) and (max-width: 1200px) {
+  .sc-barre-interieur { gap: 10px; padding-right: 16px; padding-left: 16px; }
+  .sc-nav-lien { padding-right: 6px; padding-left: 6px; font-size: 0.86rem; }
+  .sc-compte { gap: 6px; }
 }
 
 /* Le nom en haut est un bouton qui ouvre « Mon compte » */
