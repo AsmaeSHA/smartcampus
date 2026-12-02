@@ -1,0 +1,71 @@
+/* SC-202 : recherche avancée des espaces */
+.recherche-avancee {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 16px;
+  padding: 16px 20px;
+  box-sizing: border-box;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-trait);
+  border-radius: var(--sc-rayon);
+  box-shadow: var(--sc-ombre);
+}
+
+.recherche-avancee-titre {
+  margin: 0 0 12px;
+  font-weight: 700;
+  color: var(--sc-texte);
+}
+
+.recherche-avancee-champs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.recherche-avancee-champs label {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sc-texte-doux);
+}
+
+.recherche-avancee-champs label.champ-court {
+  flex: 0 1 120px;
+}
+
+.recherche-avancee-champs input {
+  padding: 9px 10px;
+  border: 1px solid var(--sc-trait-fort);
+  border-radius: var(--sc-rayon-petit);
+  font: inherit;
+  font-weight: 400;
+  color: var(--sc-texte);
+  background: var(--sc-surface);
+}
+
+.recherche-avancee-champs input:focus {
+  outline: 2px solid var(--sc-lien);
+  outline-offset: 1px;
+}
+
+.recherche-avancee-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.recherche-avancee-resume {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--sc-lien);
+}
+
+.recherche-avancee-erreur {
+  margin: 10px 0 0;
+}
