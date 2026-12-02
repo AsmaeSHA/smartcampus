@@ -5,7 +5,8 @@ import AdminComptes from './admin/AdminComptes.jsx';
 import ChangerMotDePasse from './ChangerMotDePasse.jsx';
 import AccueilEtudiant from './AccueilEtudiant.jsx';
 import AccueilEnseignant from './AccueilEnseignant.jsx';
-import ListeEspaces from './admin/ListeEspaces.jsx';
+// import ListeEspaces from './admin/ListeEspaces.jsx';
+import EspacesCampus from './espaces/EspacesCampus.jsx';
 import DetailsEspace from './espaces/DetailsEspace.jsx';
 import MesSignalements from './signalements/MesSignalements.jsx';
 import MesReservations from './reservations/MesReservations.jsx';
@@ -145,7 +146,7 @@ export default function App() {
           titre="Espaces du campus"
           description="Salles, amphithéâtres, bibliothèque, terrain et buvette : ouvrez une fiche pour voir les disponibilités et réserver."
         />
-        <ListeEspaces onNonConnecte={deconnexion} />
+        <EspacesCampus onNonConnecte={deconnexion} />
       </>
     );
   } else if (chemin === '/reservations' && estDemandeur) {
