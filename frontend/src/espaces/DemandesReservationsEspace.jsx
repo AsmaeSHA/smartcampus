@@ -23,6 +23,7 @@ export default function DemandesReservationsEspace({ espaceId, onNonConnecte }) 
   const [decisionEnCours, setDecisionEnCours] = useState(null);
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
+  const [refus, setRefus] = useState(null); // { id, motif } : SC-23, le motif est obligatoire
 
   const charger = useCallback(async () => {
     setChargement(true);
@@ -49,7 +50,11 @@ export default function DemandesReservationsEspace({ espaceId, onNonConnecte }) 
     charger();
   }, [charger]);
 
-  async function decider(demande, statut) {
+  async function decider(demande, statut, motif) {
+    if (statut === 'REFUSEE' && !motif?.trim()) {
+      setErreur('Indiquez le motif du refus : le demandeur le verra.');
+      return;
+    }
     setDecisionEnCours(demande.id);
     setErreur('');
     setMessage('');
@@ -58,15 +63,19 @@ export default function DemandesReservationsEspace({ espaceId, onNonConnecte }) 
         method: 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ statut }),
+        body: JSON.stringify(statut === 'REFUSEE' ? { statut, motif: motif.trim() } : { statut }),
       });
       if (reponse.status === 401) {
         onNonConnecte?.();
         return;
       }
       if (!reponse.ok) throw new Error(await messageErreur(reponse));
-      setDemandes((actuelles) => actuelles.filter((element) => element.id !== demande.id));
-      setMessage(statut === 'CONFIRMEE' ? 'La réservation a été confirmée.' : 'La demande a été refusée.');
+      setRefus(null);
+      setMessage(statut === 'CONFIRMEE'
+        ? 'La réservation a été confirmée. Les demandes sur le même créneau ont été refusées automatiquement.'
+        : 'La demande a été refusée. Le demandeur verra le motif.');
+      // On recharge : une validation peut avoir refusé d'autres demandes (R9).
+      await charger();
     } catch (e) {
       setErreur(e.message || 'Impossible de traiter cette demande.');
     } finally {
@@ -111,11 +120,41 @@ export default function DemandesReservationsEspace({ espaceId, onNonConnecte }) 
                 type="button"
                 className="bouton-secondaire"
                 disabled={decisionEnCours === demande.id}
-                onClick={() => decider(demande, 'REFUSEE')}
+                aria-expanded={refus?.id === demande.id}
+                onClick={() => setRefus(refus?.id === demande.id ? null : { id: demande.id, motif: '' })}
               >
                 Refuser
               </button>
             </div>
+            {refus?.id === demande.id && (
+              <form
+                className="fiche-blocages-formulaire fiche-refus"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  decider(demande, 'REFUSEE', refus.motif);
+                }}
+              >
+                <label className="fiche-blocages-motif">
+                  Motif du refus
+                  <textarea
+                    rows={2}
+                    maxLength={500}
+                    autoFocus
+                    value={refus.motif}
+                    onChange={(event) => setRefus({ ...refus, motif: event.target.value })}
+                    placeholder="Ex. salle réservée pour un examen"
+                  />
+                </label>
+                <div className="fiche-blocage-actions">
+                  <button type="submit" className="bouton-menthe" disabled={decisionEnCours === demande.id}>
+                    {decisionEnCours === demande.id ? 'Refus…' : 'Confirmer le refus'}
+                  </button>
+                  <button type="button" className="bouton-secondaire" onClick={() => setRefus(null)}>
+                    Annuler
+                  </button>
+                </div>
+              </form>
+            )}
           </article>
         ))}
       </div>

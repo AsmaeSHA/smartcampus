@@ -130,6 +130,49 @@ class ReservationDecisionIntegrationTest {
     }
 
     @Test
+    void refuserUneDemandeExigeUnMotifEtPrevientLeDemandeur() throws Exception {
+        MockHttpSession admin = connecter(ADMIN);
+        Long demande = demander(ETUDIANT, debut, debut.plusHours(2));
+        String url = "/api/admin/reservations/" + demande + "/statut";
+
+        mvc.perform(patch(url).session(admin).contentType("application/json")
+                        .content("{\"statut\":\"REFUSEE\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch(url).session(admin).contentType("application/json")
+                        .content("{\"statut\":\"REFUSEE\",\"motif\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+        assertEquals(StatutReservation.EN_ATTENTE, reservations.findById(demande).orElseThrow().getStatut());
+        assertEquals(0, evenements.stream(ReservationDecideeEvent.class).count());
+
+        mvc.perform(patch(url).session(admin).contentType("application/json")
+                        .content("{\"statut\":\"REFUSEE\",\"motif\":\" Salle réservée pour un examen \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statut").value("REFUSEE"))
+                .andExpect(jsonPath("$.motifDecision").value("Salle réservée pour un examen"))
+                .andExpect(jsonPath("$.decidePar").value("Amal Admin"));
+
+        List<ReservationDecideeEvent> decisions = evenements.stream(ReservationDecideeEvent.class).toList();
+        assertEquals(1, decisions.size());
+        assertEquals("REFUSEE", decisions.get(0).statut());
+
+        mvc.perform(patch(url).session(admin).contentType("application/json")
+                        .content("{\"statut\":\"REFUSEE\",\"motif\":\"Encore\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void unAdministrateurNeRefusePasSaPropreDemande() throws Exception {
+        User administrateur = users.findByEmail(ADMIN).orElseThrow();
+        Reservation sienne = reservations.saveAndFlush(
+                new Reservation(espace, administrateur, debut, debut.plusHours(1), "Réunion"));
+
+        mvc.perform(patch("/api/admin/reservations/" + sienne.getId() + "/statut").session(connecter(ADMIN))
+                        .contentType("application/json")
+                        .content("{\"statut\":\"REFUSEE\",\"motif\":\"Test\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void unAdministrateurNeValidePasSaPropreDemande() throws Exception {
         User administrateur = users.findByEmail(ADMIN).orElseThrow();
         Reservation sienne = reservations.saveAndFlush(

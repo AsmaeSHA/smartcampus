@@ -476,3 +476,12 @@
   .fiche-contenu, .fiche-onglets { padding-left: 1rem; padding-right: 1rem; }
   .fiche-identite { padding: 1.25rem; }
 }
+
+/* SC-23 : formulaire du motif de refus, sous la demande. */
+.fiche-blocage:has(> .fiche-refus) {
+  flex-wrap: wrap;
+}
+
+.fiche-refus {
+  flex: 1 1 100%;
+}

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import './reservations-admin.css';
 
 // Onglet admin « Réservations » (SC-22) : les demandes de tout le campus, filtrables par statut.
 // Valider une demande refuse automatiquement les autres demandes en attente sur le même créneau (R9).
+// Refuser une demande demande un motif, que le demandeur verra dans son historique (SC-23).
 
 const LIBELLES = {
   EN_ATTENTE: 'En attente',
@@ -41,6 +42,7 @@ export default function ReservationsAdmin() {
   const [message, setMessage] = useState('');
   const [enCours, setEnCours] = useState(null);
   const [actualisation, setActualisation] = useState(0);
+  const [refus, setRefus] = useState(null); // { id, motif }
 
   useEffect(() => {
     let actif = true;
@@ -59,6 +61,34 @@ export default function ReservationsAdmin() {
       actif = false;
     };
   }, [statut, actualisation]);
+
+  async function refuser(event) {
+    event.preventDefault();
+    const motif = refus.motif.trim();
+    if (!motif) {
+      setErreur('Indiquez le motif du refus : le demandeur le verra.');
+      return;
+    }
+    setEnCours(refus.id);
+    setErreur('');
+    setMessage('');
+    try {
+      const reponse = await fetch(`/api/admin/reservations/${refus.id}/statut`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ statut: 'REFUSEE', motif }),
+      });
+      if (!reponse.ok) throw new Error(await messageErreur(reponse));
+      setRefus(null);
+      setMessage('Demande refusée. Le demandeur sera prévenu et verra le motif.');
+      setActualisation((n) => n + 1);
+    } catch (e) {
+      setErreur(e.message || 'Impossible de refuser cette demande.');
+    } finally {
+      setEnCours(null);
+    }
+  }
 
   async function valider(reservation) {
     const concurrentes = reservations.filter(
@@ -131,7 +161,8 @@ export default function ReservationsAdmin() {
             </thead>
             <tbody>
               {reservations.map((r) => (
-                <tr key={r.id}>
+                <Fragment key={r.id}>
+                <tr>
                   <td>
                     <strong>{dateCourte(r.debut)}</strong>
                     <span className="detail-ligne">{heure(r.debut)} – {heure(r.fin)}</span>
@@ -156,17 +187,57 @@ export default function ReservationsAdmin() {
                   </td>
                   <td>
                     {r.statut === 'EN_ATTENTE' && (
-                      <button
-                        type="button"
-                        className="bouton-menthe"
-                        disabled={enCours !== null}
-                        onClick={() => valider(r)}
-                      >
-                        {enCours === r.id ? 'Validation…' : 'Valider'}
-                      </button>
+                      <span className="actions-reservation">
+                        <button
+                          type="button"
+                          className="bouton-menthe"
+                          disabled={enCours !== null}
+                          onClick={() => valider(r)}
+                        >
+                          {enCours === r.id && !refus ? 'Validation…' : 'Valider'}
+                        </button>
+                        <button
+                          type="button"
+                          className="bouton-secondaire"
+                          disabled={enCours !== null}
+                          aria-expanded={refus?.id === r.id}
+                          onClick={() => setRefus(refus?.id === r.id ? null : { id: r.id, motif: '' })}
+                        >
+                          Refuser
+                        </button>
+                      </span>
                     )}
                   </td>
                 </tr>
+                {refus?.id === r.id && (
+                  <tr className="ligne-refus">
+                    <td colSpan={6}>
+                      <form className="formulaire-refus" onSubmit={refuser}>
+                        <label htmlFor={`motif-refus-${r.id}`}>
+                          Motif du refus pour {r.demandeurPrenom} {r.demandeurNom}
+                        </label>
+                        <textarea
+                          id={`motif-refus-${r.id}`}
+                          rows={2}
+                          maxLength={500}
+                          autoFocus
+                          placeholder="Ex. salle réservée pour un examen, justification insuffisante…"
+                          value={refus.motif}
+                          onChange={(e) => setRefus({ ...refus, motif: e.target.value })}
+                        />
+                        <span className="actions-reservation">
+                          <button type="submit" className="bouton-menthe" disabled={enCours !== null}>
+                            {enCours === r.id ? 'Refus…' : 'Confirmer le refus'}
+                          </button>
+                          <button type="button" className="bouton-secondaire" onClick={() => setRefus(null)}>
+                            Annuler
+                          </button>
+                        </span>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               ))}
             </tbody>
           </table>
