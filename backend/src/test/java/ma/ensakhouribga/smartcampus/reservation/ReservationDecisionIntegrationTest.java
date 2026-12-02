@@ -19,6 +19,7 @@ import ma.ensakhouribga.smartcampus.blocage.BlocageRepository;
 import ma.ensakhouribga.smartcampus.espace.Espace;
 import ma.ensakhouribga.smartcampus.espace.EspaceRepository;
 import ma.ensakhouribga.smartcampus.espace.TypeEspace;
+import ma.ensakhouribga.smartcampus.evenement.ReservationAnnuleeEvent;
 import ma.ensakhouribga.smartcampus.evenement.ReservationDecideeEvent;
 import ma.ensakhouribga.smartcampus.notification.NotificationRepository;
 import ma.ensakhouribga.smartcampus.user.Role;
@@ -157,6 +158,51 @@ class ReservationDecisionIntegrationTest {
 
         mvc.perform(patch(url).session(admin).contentType("application/json")
                         .content("{\"statut\":\"REFUSEE\",\"motif\":\"Encore\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void lAdministrateurAnnuleUneReservationConfirmeeAvecUnMotif() throws Exception {
+        MockHttpSession admin = connecter(ADMIN);
+        Long reservation = demander(ETUDIANT, debut, debut.plusHours(2));
+        String annuler = "/api/admin/reservations/" + reservation + "/annuler";
+
+        // Une demande encore en attente se refuse, elle ne s'annule pas.
+        mvc.perform(post(annuler).session(admin).contentType("application/json")
+                        .content("{\"raison\":\"Examen\"}"))
+                .andExpect(status().isConflict());
+
+        mvc.perform(patch("/api/admin/reservations/" + reservation + "/statut").session(admin)
+                        .contentType("application/json")
+                        .content("{\"statut\":\"CONFIRMEE\"}"))
+                .andExpect(status().isOk());
+
+        mvc.perform(post(annuler).session(admin).contentType("application/json")
+                        .content("{\"raison\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post(annuler).session(connecter(ETUDIANT)).contentType("application/json")
+                        .content("{\"raison\":\"Examen\"}"))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post(annuler).session(admin).contentType("application/json")
+                        .content("{\"raison\":\" Salle nécessaire pour un examen \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statut").value("ANNULEE"))
+                .andExpect(jsonPath("$.raisonAnnulation").value("Salle nécessaire pour un examen"))
+                .andExpect(jsonPath("$.annuleeLe").exists());
+
+        Reservation annulee = reservations.findById(reservation).orElseThrow();
+        assertEquals(StatutReservation.ANNULEE, annulee.getStatut());
+        assertNotNull(annulee.getAnnulePar());
+        List<ReservationAnnuleeEvent> annulations = evenements.stream(ReservationAnnuleeEvent.class).toList();
+        assertEquals(1, annulations.size());
+        assertEquals(reservation, annulations.get(0).reservationId());
+        org.junit.jupiter.api.Assertions.assertTrue(annulations.get(0).parAdministrateur());
+
+        // Le créneau est libre à nouveau : une nouvelle demande est acceptée.
+        demander(ENSEIGNANT, debut, debut.plusHours(2));
+        mvc.perform(post(annuler).session(admin).contentType("application/json")
+                        .content("{\"raison\":\"Encore\"}"))
                 .andExpect(status().isConflict());
     }
 

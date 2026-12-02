@@ -116,6 +116,37 @@ public class ReservationService {
         return ReservationResume.depuis(enregistree);
     }
 
+    /**
+     * SC-118 : l'administrateur annule une réservation confirmée, à tout moment avant sa fin
+     * (pas de délai de 24 heures pour lui, R10). Le motif est obligatoire et le demandeur est prévenu.
+     */
+    @Transactional
+    public ReservationResume annulerParAdmin(Long reservationId, String motif, User administrateur) {
+        String raison = motif == null ? "" : motif.trim();
+        if (raison.isEmpty()) {
+            throw new MotifObligatoireException("Le motif de l'annulation est obligatoire");
+        }
+        Reservation reservation = reservations.findById(reservationId)
+                .orElseThrow(ReservationIntrouvableException::new);
+        if (reservation.getStatut() != StatutReservation.CONFIRMEE) {
+            throw new ReservationInvalideException(
+                    "Seule une réservation confirmée peut être annulée par l'administration");
+        }
+        if (!reservation.getFin().isAfter(LocalDateTime.now())) {
+            throw new ReservationInvalideException("Cette réservation est déjà terminée");
+        }
+
+        reservation.annuler(raison, administrateur);
+        Reservation annulee = reservations.saveAndFlush(reservation);
+        evenements.publishEvent(new ReservationAnnuleeEvent(
+                annulee.getId(),
+                annulee.getDemandeur().getId(),
+                annulee.getEspace().getNom(),
+                annulee.getDebut(),
+                true));
+        return ReservationResume.depuis(annulee);
+    }
+
     @Transactional(readOnly = true)
     public List<ReservationResume> listerPourAdmin(StatutReservation statut) {
         List<Reservation> resultat = statut == null

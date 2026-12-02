@@ -4,6 +4,7 @@ import './reservations-admin.css';
 // Onglet admin « Réservations » (SC-22) : les demandes de tout le campus, filtrables par statut.
 // Valider une demande refuse automatiquement les autres demandes en attente sur le même créneau (R9).
 // Refuser une demande demande un motif, que le demandeur verra dans son historique (SC-23).
+// Annuler une réservation confirmée demande aussi un motif ; le demandeur est prévenu (SC-118).
 
 const LIBELLES = {
   EN_ATTENTE: 'En attente',
@@ -42,7 +43,7 @@ export default function ReservationsAdmin() {
   const [message, setMessage] = useState('');
   const [enCours, setEnCours] = useState(null);
   const [actualisation, setActualisation] = useState(0);
-  const [refus, setRefus] = useState(null); // { id, motif }
+  const [refus, setRefus] = useState(null); // { type: 'refus' | 'annulation', id, motif }
 
   useEffect(() => {
     let actif = true;
@@ -64,27 +65,39 @@ export default function ReservationsAdmin() {
 
   async function refuser(event) {
     event.preventDefault();
+    const annulation = refus.type === 'annulation';
     const motif = refus.motif.trim();
     if (!motif) {
-      setErreur('Indiquez le motif du refus : le demandeur le verra.');
+      setErreur(annulation
+        ? 'Indiquez le motif de l’annulation : le demandeur le verra.'
+        : 'Indiquez le motif du refus : le demandeur le verra.');
       return;
     }
     setEnCours(refus.id);
     setErreur('');
     setMessage('');
     try {
-      const reponse = await fetch(`/api/admin/reservations/${refus.id}/statut`, {
-        method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ statut: 'REFUSEE', motif }),
-      });
+      const reponse = annulation
+        ? await fetch(`/api/admin/reservations/${refus.id}/annuler`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ raison: motif }),
+        })
+        : await fetch(`/api/admin/reservations/${refus.id}/statut`, {
+          method: 'PATCH',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ statut: 'REFUSEE', motif }),
+        });
       if (!reponse.ok) throw new Error(await messageErreur(reponse));
       setRefus(null);
-      setMessage('Demande refusée. Le demandeur sera prévenu et verra le motif.');
+      setMessage(annulation
+        ? 'Réservation annulée. Le demandeur sera prévenu et le créneau est de nouveau libre.'
+        : 'Demande refusée. Le demandeur sera prévenu et verra le motif.');
       setActualisation((n) => n + 1);
     } catch (e) {
-      setErreur(e.message || 'Impossible de refuser cette demande.');
+      setErreur(e.message || (annulation ? 'Impossible d’annuler cette réservation.' : 'Impossible de refuser cette demande.'));
     } finally {
       setEnCours(null);
     }
@@ -201,11 +214,22 @@ export default function ReservationsAdmin() {
                           className="bouton-secondaire"
                           disabled={enCours !== null}
                           aria-expanded={refus?.id === r.id}
-                          onClick={() => setRefus(refus?.id === r.id ? null : { id: r.id, motif: '' })}
+                          onClick={() => setRefus(refus?.id === r.id ? null : { type: 'refus', id: r.id, motif: '' })}
                         >
                           Refuser
                         </button>
                       </span>
+                    )}
+                    {r.statut === 'CONFIRMEE' && new Date(r.fin) > new Date() && (
+                      <button
+                        type="button"
+                        className="bouton-secondaire"
+                        disabled={enCours !== null}
+                        aria-expanded={refus?.id === r.id}
+                        onClick={() => setRefus(refus?.id === r.id ? null : { type: 'annulation', id: r.id, motif: '' })}
+                      >
+                        Annuler la réservation
+                      </button>
                     )}
                   </td>
                 </tr>
@@ -214,23 +238,28 @@ export default function ReservationsAdmin() {
                     <td colSpan={6}>
                       <form className="formulaire-refus" onSubmit={refuser}>
                         <label htmlFor={`motif-refus-${r.id}`}>
-                          Motif du refus pour {r.demandeurPrenom} {r.demandeurNom}
+                          {refus.type === 'annulation' ? 'Motif de l’annulation' : 'Motif du refus'} pour{' '}
+                          {r.demandeurPrenom} {r.demandeurNom}
                         </label>
                         <textarea
                           id={`motif-refus-${r.id}`}
                           rows={2}
                           maxLength={500}
                           autoFocus
-                          placeholder="Ex. salle réservée pour un examen, justification insuffisante…"
+                          placeholder={refus.type === 'annulation'
+                            ? 'Ex. salle nécessaire pour un examen, événement de l’école…'
+                            : 'Ex. salle réservée pour un examen, justification insuffisante…'}
                           value={refus.motif}
                           onChange={(e) => setRefus({ ...refus, motif: e.target.value })}
                         />
                         <span className="actions-reservation">
                           <button type="submit" className="bouton-menthe" disabled={enCours !== null}>
-                            {enCours === r.id ? 'Refus…' : 'Confirmer le refus'}
+                            {enCours === r.id
+                              ? 'Enregistrement…'
+                              : refus.type === 'annulation' ? 'Confirmer l’annulation' : 'Confirmer le refus'}
                           </button>
                           <button type="button" className="bouton-secondaire" onClick={() => setRefus(null)}>
-                            Annuler
+                            Fermer
                           </button>
                         </span>
                       </form>
