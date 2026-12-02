@@ -1,6 +1,7 @@
 package ma.ensakhouribga.smartcampus.reservation;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -86,6 +87,47 @@ public class ReservationService {
         return reservations.findByDemandeurIdOrderByCreeLeDesc(demandeur.getId()).stream()
                 .map(ReservationResume::depuis)
                 .toList();
+    }
+
+    /** SC-26 : l'administration voit tout l'historique, les autres utilisateurs le leur. */
+    @Transactional(readOnly = true)
+    public List<ReservationResume> historique(User lecteur) {
+        List<Reservation> historique = lecteur.getRole() == Role.ADMINISTRATEUR
+                ? reservations.findAllByOrderByCreeLeDesc()
+                : reservations.findByDemandeurIdOrderByCreeLeDesc(lecteur.getId());
+        return historique.stream().map(ReservationResume::depuis).toList();
+    }
+
+    /** SC-20 : créneaux horaires d'une heure en tenant compte des réservations et des blocages. */
+    @Transactional(readOnly = true)
+    public List<CreneauResume> creneaux(Long espaceId, LocalDate date) {
+        Espace espace = espaces.findById(espaceId)
+                .orElseThrow(() -> new EspaceIntrouvableException("Cet espace n'existe pas"));
+        if (date.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            throw new ReservationInvalideException("Les réservations ne sont pas autorisées le dimanche");
+        }
+
+        LocalDateTime debutJournee = date.atTime(OUVERTURE);
+        LocalDateTime finJournee = date.atTime(FERMETURE);
+        List<Reservation> occupantes = reservations
+                .findByEspaceIdAndStatutInAndDebutLessThanAndFinGreaterThanOrderByDebutAsc(
+                        espaceId, STATUTS_OCCUPANTS, finJournee, debutJournee);
+        List<ma.ensakhouribga.smartcampus.blocage.Blocage> plagesBloquees =
+                blocages.trouverActifsChevauchant(espaceId, debutJournee, finJournee);
+
+        List<CreneauResume> resultat = new ArrayList<>();
+        LocalDateTime maintenant = LocalDateTime.now();
+        LocalDateTime limiteMinimale = maintenant.plusHours(DELAI_MINIMUM_HEURES);
+        LocalDateTime limiteMaximale = maintenant.plusDays(AVANCE_MAXIMUM_JOURS);
+        for (LocalTime heure = OUVERTURE; heure.isBefore(FERMETURE); heure = heure.plusHours(1)) {
+            LocalDateTime debut = date.atTime(heure);
+            LocalDateTime fin = debut.plusHours(1);
+            boolean occupe = occupantes.stream().anyMatch(r -> r.getDebut().isBefore(fin) && r.getFin().isAfter(debut));
+            boolean bloque = plagesBloquees.stream().anyMatch(b -> b.getDebut().isBefore(fin) && b.getFin().isAfter(debut));
+            boolean dansDelai = !debut.isBefore(limiteMinimale) && !debut.isAfter(limiteMaximale);
+            resultat.add(new CreneauResume(debut, fin, espace.estReservable() && !occupe && !bloque && dansDelai));
+        }
+        return resultat;
     }
 
     @Transactional
