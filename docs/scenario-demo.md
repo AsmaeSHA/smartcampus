@@ -22,7 +22,7 @@ Ouvrir http://localhost:5173 dans deux fenêtres : une normale (étudiant), une 
 
 | Type | Contenu |
 |---|---|
-| Espaces | Amphi A, Salle de cours 101, Salle de cours 102 (**en maintenance**), Salle de réunion 1, Bibliothèque centrale, Terrain de sport, Buvette |
+| Espaces | Amphi A, Salle de cours 101, Salle de cours 102 (**en maintenance**), Salle TP informatique 1 (30 PC), Salle de réunion 1, Bibliothèque centrale, Terrain de sport, Buvette, avec leurs équipements |
 | Réservations | 2 **en attente** qui se chevauchent sur la salle 101 (Etudiant Test, Sara), 1 **confirmée** (Amphi A, enseignant), 1 **refusée** (salle de réunion, Ahmed), 1 **annulée** (bibliothèque, Etudiant Test), 1 **terminée** (Amphi A, Sara) |
 | Signalements | Projecteur en panne (**ouvert**), Salle non nettoyée (**en cours**), Prise défectueuse (**résolu**) |
 | Annonces | Une pour tout le campus, une pour les étudiants, une pour les enseignants |
@@ -35,11 +35,13 @@ Ouvrir http://localhost:5173 dans deux fenêtres : une normale (étudiant), une 
 - **À montrer :** l'accueil étudiant, les annonces « Bienvenue » et « Calendrier des examens » (pas celle des enseignants), la cloche.
 
 ### 2. Consultation des espaces et disponibilités
-- Menu **Espaces** : les 7 espaces, filtre par type (ex. « Salle de cours »).
+- Menu **Espaces** : les 8 espaces, filtre par type (ex. « Salle de cours »).
 - La Salle de cours 102 apparaît **en maintenance** : impossible de la réserver (R3).
 - Ouvrir la fiche **Amphi A** puis les disponibilités du jour de la réservation confirmée :
   le créneau est affiché « Occupé », sans nom ni justification (R12).
 - Ouvrir la fiche **Terrain de sport** : la journée bloquée affiche le motif du tournoi.
+- **Recherche avancée** : équipement « PC », quantité 20 → seule la Salle TP informatique 1 ;
+  puis un créneau libre → les espaces occupés ou bloqués disparaissent.
 
 ### 3. Demande de réservation
 - Dans la fiche **Salle de réunion 1**, cliquer sur **Réserver** : choisir un jour de la semaine prochaine, 10h-12h, avec une justification.
@@ -89,7 +91,7 @@ Ouvrir http://localhost:5173 dans deux fenêtres : une normale (étudiant), une 
 | Étape | OK | Remarque / ticket Bug |
 |---|---|---|
 | 1. Connexion étudiant | | |
-| 2. Espaces et disponibilités | | |
+| 2. Espaces, disponibilités et recherche | | |
 | 3. Demande de réservation | | |
 | 4. Connexion administrateur | | |
 | 5. Validation et refus automatique | | |

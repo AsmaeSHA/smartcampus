@@ -21,6 +21,9 @@ signalement des problèmes, annonces et notifications. Projet GI3 TALIS (ENSA Kh
 - Mise en maintenance et remise en service : seul un espace actif est réservable (R3).
 - Blocage d'un espace sur une période : les réservations confirmées de la période sont annulées
   avec le motif « salle bloquée » (R11).
+- Chaque espace a ses équipements avec leur quantité (ex. « PC × 30 », « Vidéoprojecteur × 1 »), gérés par l'administrateur.
+- Recherche avancée : par type, par équipement avec une quantité minimale, et par créneau libre
+  (sans réservation confirmée ni blocage). Seuls les espaces actifs sont proposés.
 
 ### C. Réservations
 - Un étudiant ou un enseignant demande un créneau avec une justification (R6), de 8h à 20h,
@@ -129,7 +132,7 @@ Créés automatiquement au démarrage par `DevDataLoader`.
 | Enseignant | nadia.enseignant@usms.ma | test1234 |
 
 Espaces créés : au moins un de chaque type (amphithéâtre, salle de cours, salle de réunion,
-bibliothèque, terrain, buvette).
+bibliothèque, terrain, buvette), avec leurs équipements.
 
 ## Intégration continue (Jenkins)
 Le `Jenkinsfile` exécute, à chaque build :
