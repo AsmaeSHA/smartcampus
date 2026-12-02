@@ -147,6 +147,15 @@ public class ReservationService {
         return ReservationResume.depuis(annulee);
     }
 
+    /** SC-131 : les réservations confirmées dont la fin est passée deviennent TERMINEE. */
+    @Transactional
+    public int terminerReservationsPassees(LocalDateTime maintenant) {
+        List<Reservation> passees = reservations.findByStatutAndFinBefore(StatutReservation.CONFIRMEE, maintenant);
+        passees.forEach(Reservation::terminer);
+        reservations.saveAll(passees);
+        return passees.size();
+    }
+
     @Transactional(readOnly = true)
     public List<ReservationResume> listerPourAdmin(StatutReservation statut) {
         List<Reservation> resultat = statut == null

@@ -74,6 +74,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findAllByOrderByDebutDesc();
 
+    /** SC-131 : réservations d'un statut dont l'heure de fin est passée. */
+    List<Reservation> findByStatutAndFinBefore(StatutReservation statut, LocalDateTime fin);
+
     List<Reservation> findByDemandeurIdOrderByCreeLeDesc(Long demandeurId);
 
     Optional<Reservation> findByIdAndDemandeurId(Long id, Long demandeurId);
