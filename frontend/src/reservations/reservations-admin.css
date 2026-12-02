@@ -35,3 +35,33 @@
   text-align: left;
   vertical-align: top;
 }
+
+.reservations-admin .actions-reservation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.reservations-admin .ligne-refus td {
+  background: var(--sc-primaire-pale);
+}
+
+.formulaire-refus {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 640px;
+}
+
+.formulaire-refus label {
+  font-weight: 700;
+}
+
+.sc-app .formulaire-refus textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--sc-trait-fort);
+  border-radius: var(--sc-rayon-petit);
+  background: var(--sc-surface);
+  font: inherit;
+  resize: vertical;
+}

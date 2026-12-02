@@ -58,11 +58,17 @@ public class ReservationAdminController {
             @Valid @RequestBody ChangerReservationStatutRequest demande,
             HttpServletRequest request) {
         return ResponseEntity.ok(
-                reservationService.changerStatutAdmin(id, demande.statut(), administrateur(request)));
+                reservationService.changerStatutAdmin(
+                        id, demande.statut(), demande.motif(), administrateur(request)));
     }
 
     private User administrateur(HttpServletRequest request) {
         return utilisateurCourant.depuis(request).orElseThrow();
+    }
+
+    @ExceptionHandler(MotifObligatoireException.class)
+    ResponseEntity<Map<String, String>> motifObligatoire(MotifObligatoireException exception) {
+        return erreur(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler(DecisionInterditeException.class)

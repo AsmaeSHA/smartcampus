@@ -126,9 +126,12 @@ public class ReservationService {
 
     @Transactional
     public ReservationResume changerStatutAdmin(
-            Long reservationId, StatutReservation nouveauStatut, User administrateur) {
+            Long reservationId, StatutReservation nouveauStatut, String motif, User administrateur) {
         if (nouveauStatut != StatutReservation.CONFIRMEE && nouveauStatut != StatutReservation.REFUSEE) {
             throw new ReservationInvalideException("Le statut doit être CONFIRMEE ou REFUSEE");
+        }
+        if (nouveauStatut == StatutReservation.REFUSEE && (motif == null || motif.isBlank())) {
+            throw new MotifObligatoireException("Le motif du refus est obligatoire");
         }
         Reservation initiale = reservations.findById(reservationId)
                 .orElseThrow(ReservationIntrouvableException::new);
@@ -155,9 +158,11 @@ public class ReservationService {
             refuserDemandesConcurrentes(confirmee, administrateur);
             return ReservationResume.depuis(confirmee);
         }
-        // Le refus avec motif obligatoire arrive avec SC-23.
-        reservation.refuser();
-        return ReservationResume.depuis(reservations.saveAndFlush(reservation));
+        // SC-23 : refus avec motif ; le demandeur le voit dans son historique.
+        reservation.refuser(administrateur, motif);
+        Reservation refusee = reservations.saveAndFlush(reservation);
+        publierDecision(refusee);
+        return ReservationResume.depuis(refusee);
     }
 
     /** R9 : les demandes en attente qui chevauchent une réservation confirmée sont refusées. */
