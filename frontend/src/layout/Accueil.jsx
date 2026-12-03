@@ -24,6 +24,12 @@ const RACCOURCIS = [
     icone: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
   },
   {
+    chemin: '/reservations/historique',
+    titre: 'Historique des réservations',
+    texte: 'Retrouvez les décisions et le détail de vos demandes précédentes.',
+    icone: <><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.4 2.4L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>,
+  },
+  {
     chemin: '/signalements',
     titre: 'Mes signalements',
     texte: 'Signaler un problème dans une salle et suivre son traitement.',

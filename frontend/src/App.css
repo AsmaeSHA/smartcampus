@@ -686,8 +686,35 @@ button:focus-visible {
 .reservation-annulation { display: grid; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .reservation-annulation > div { display: flex; gap: 8px; }
 .reservation-item .action + .action { margin-left: 8px; }
+.creneaux-card { margin: 20px 0; padding: 24px; background: #f8faf6; border: 1px solid var(--line); border-radius: 8px; }
+.creneaux-entete { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
+.creneaux-entete h2 { margin: 5px 0 0; font: 500 1.45rem var(--serif); }
+.creneaux-entete label { display: grid; gap: 5px; color: var(--ink-soft); font-size: .85rem; }
+.creneaux-entete input { padding: 9px 10px; border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+.creneaux-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.creneau { display: grid; gap: 5px; padding: 13px; border: 1px solid var(--line); border-radius: 6px; text-align: left; font: inherit; }
+.creneau-libre { color: #17623c; background: #edf8f0; cursor: pointer; }
+.creneau-libre:hover { border-color: #17623c; background: #d9f0df; }
+.creneau-occupe { color: var(--ink-soft); background: #eceeeb; cursor: not-allowed; opacity: .8; }
+.creneau span { font-size: .82rem; }
+.historique-reservations { display: grid; gap: 14px; }
+.historique-filtres { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.historique-filtres label { display: grid; gap: 6px; min-width: 145px; color: var(--ink-soft); font-size: .85rem; }
+.historique-filtres input, .historique-filtres select { min-height: 40px; padding: 8px 10px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+.historique-filtres .historique-recherche { flex: 1 1 220px; }
+.historique-compteur { margin: 0; color: var(--ink-soft); font-size: .9rem; }
+.historique-chronologie { display: grid; gap: 0; margin: 18px 0 0; padding: 0; list-style: none; }
+.historique-chronologie li { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 10px; min-height: 58px; }
+.historique-chronologie li:not(:last-child)::before { position: absolute; top: 15px; bottom: -2px; left: 6px; width: 2px; background: var(--line); content: ''; }
+.historique-point { z-index: 1; width: 14px; height: 14px; margin-top: 3px; background: var(--campus-orange); border: 3px solid var(--paper); border-radius: 50%; box-shadow: 0 0 0 1px var(--campus-orange); }
+.historique-chronologie li > div { display: grid; align-content: start; gap: 3px; padding-bottom: 16px; }
+.historique-chronologie time, .historique-chronologie li > div > span { color: var(--ink-soft); font-size: .86rem; }
 @media (max-width: 600px) {
   .reservation-dates { grid-template-columns: 1fr; }
   .reservation-form-card { padding: 18px; }
   .reservations-entete { align-items: flex-start; flex-direction: column; }
+  .creneaux-card { padding: 18px; }
+  .creneaux-entete { align-items: flex-start; flex-direction: column; }
+  .historique-filtres { align-items: stretch; }
+  .historique-filtres label, .historique-filtres .historique-recherche { min-width: 100%; }
 }

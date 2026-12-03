@@ -3,10 +3,14 @@ package ma.ensakhouribga.smartcampus.espace;
 
 import java.util.Map;
 import java.util.List;
+import java.time.LocalDate;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import ma.ensakhouribga.smartcampus.auth.UtilisateurCourant;
+import ma.ensakhouribga.smartcampus.reservation.CreneauResume;
+import ma.ensakhouribga.smartcampus.reservation.ReservationInvalideException;
+import ma.ensakhouribga.smartcampus.reservation.ReservationService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +21,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,12 +34,15 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 public class EspaceController {
 
     private final EspaceService espaceService;
+    private final ReservationService reservationService;
     private final UtilisateurCourant utilisateurCourant;
 
     public EspaceController(
             EspaceService espaceService,
+            ReservationService reservationService,
             UtilisateurCourant utilisateurCourant) {
         this.espaceService = espaceService;
+        this.reservationService = reservationService;
         this.utilisateurCourant = utilisateurCourant;
     }
 
@@ -56,6 +65,17 @@ public class EspaceController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return ResponseEntity.ok(espaceService.trouverParId(id));
+    }
+
+    @GetMapping("/{id}/creneaux")
+    public ResponseEntity<List<CreneauResume>> creneaux(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            HttpServletRequest request) {
+        if (utilisateurCourant.profilDepuis(request).isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(reservationService.creneaux(id, date));
     }
 
     @PutMapping("/{id}")
@@ -86,6 +106,11 @@ public class EspaceController {
     @ExceptionHandler(EspaceIntrouvableException.class)
     ResponseEntity<Map<String, String>> espaceIntrouvable(EspaceIntrouvableException exception) {
         return erreur(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(ReservationInvalideException.class)
+    ResponseEntity<Map<String, String>> reservationInvalide(ReservationInvalideException exception) {
+        return erreur(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

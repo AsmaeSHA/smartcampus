@@ -56,6 +56,13 @@ public class ReservationController {
         return ResponseEntity.ok(reservationService.mesReservations(demandeur));
     }
 
+    @GetMapping("/api/reservations/historique")
+    public ResponseEntity<List<ReservationResume>> historique(HttpServletRequest request) {
+        User lecteur = utilisateurCourant.depuis(request).orElse(null);
+        if (lecteur == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        return ResponseEntity.ok(reservationService.historique(lecteur));
+    }
+
     @PostMapping("/api/reservations/{id}/annuler")
     public ResponseEntity<?> annuler(
             @PathVariable Long id,

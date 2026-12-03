@@ -1,6 +1,7 @@
 package ma.ensakhouribga.smartcampus.reservation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -79,6 +80,45 @@ class ReservationServiceTest {
         LocalDateTime debut = demain.atTime(10, 0); // toujours au moins 10 heures plus tard
         ReservationResume creee = service.creer(demande(debut, debut.plusHours(1), "Réunion de club"), etudiant);
         assertEquals(StatutReservation.EN_ATTENTE, creee.statut());
+    }
+
+    @Test
+    void historiqueEstFiltreSelonLeRole() {
+        User admin = new User("admin@ensakh.ma", "hash", "Admin", "Test", Role.ADMINISTRATEUR, true);
+        when(reservations.findAllByOrderByCreeLeDesc()).thenReturn(List.of());
+        when(reservations.findByDemandeurIdOrderByCreeLeDesc(etudiant.getId())).thenReturn(List.of());
+
+        assertTrue(service.historique(admin).isEmpty());
+        assertTrue(service.historique(etudiant).isEmpty());
+        verify(reservations).findAllByOrderByCreeLeDesc();
+        verify(reservations).findByDemandeurIdOrderByCreeLeDesc(etudiant.getId());
+    }
+
+    @Test
+    void calculeLesCreneauxEtSignaleLesCreneauxOccupes() {
+        LocalDate jour = prochainJourOuvre(8).toLocalDate();
+        Reservation confirmee = new Reservation(espace, etudiant, jour.atTime(10, 15), jour.atTime(10, 45), "Cours");
+        when(espaces.findById(1L)).thenReturn(Optional.of(espace));
+        when(reservations.findByEspaceIdAndStatutInAndDebutLessThanAndFinGreaterThanOrderByDebutAsc(
+                1L, List.of(StatutReservation.CONFIRMEE), jour.atTime(20, 0), jour.atTime(8, 0)))
+                .thenReturn(List.of(confirmee));
+        when(blocages.trouverActifsChevauchant(1L, jour.atTime(8, 0), jour.atTime(20, 0))).thenReturn(List.of());
+
+        List<CreneauResume> creneaux = service.creneaux(1L, jour);
+
+        assertEquals(12, creneaux.size());
+        assertFalse(creneaux.get(2).disponible());
+        assertEquals(jour.atTime(10, 0), creneaux.get(2).debut());
+        assertTrue(creneaux.get(3).disponible());
+    }
+
+    @Test
+    void refuseDeCalculerDesCreneauxLeDimanche() {
+        LocalDate dimanche = prochainDimanche(10).toLocalDate();
+        when(espaces.findById(1L)).thenReturn(Optional.of(espace));
+        assertThrows(ReservationInvalideException.class, () -> service.creneaux(1L, dimanche));
+        verify(reservations, never()).findByEspaceIdAndStatutInAndDebutLessThanAndFinGreaterThanOrderByDebutAsc(
+                any(), any(), any(), any());
     }
 
     @Test

@@ -10,6 +10,7 @@ import EspacesCampus from './espaces/EspacesCampus.jsx';
 import DetailsEspace from './espaces/DetailsEspace.jsx';
 import MesSignalements from './signalements/MesSignalements.jsx';
 import MesReservations from './reservations/MesReservations.jsx';
+import HistoriqueReservations from './reservations/HistoriqueReservations.jsx';
 import Shell from './layout/Shell.jsx';
 import EnTete from './layout/EnTete.jsx';
 import Panneau from './admin/Panneau.jsx';
@@ -81,7 +82,7 @@ export default function App() {
       setMotDePasseOuvert(true);
     } else if (estAdmin && chemin === '/espaces') cible = '/accueil?onglet=espaces';
     else if (estAdmin && (chemin === '/signalements' || chemin === '/reservations')) cible = '/accueil?onglet=signalements';
-    else if (!['/accueil', '/espaces', '/reservations', '/signalements'].includes(chemin)
+    else if (!['/accueil', '/espaces', '/reservations', '/reservations/historique', '/signalements'].includes(chemin)
       && !/^\/espaces\/\d+$/.test(chemin)) cible = '/accueil';
     if (cible) {
       window.history.replaceState({}, '', cible);
@@ -151,6 +152,8 @@ export default function App() {
     );
   } else if (chemin === '/reservations' && estDemandeur) {
     contenu = <MesReservations onNonConnecte={deconnexion} onRetour={() => naviguer('/accueil')} />;
+  } else if (chemin === '/reservations/historique') {
+    contenu = <HistoriqueReservations utilisateur={utilisateur} onNonConnecte={deconnexion} onRetour={() => naviguer(estAdmin ? '/accueil?onglet=reservations' : '/accueil')} />;
   } else if (chemin === '/signalements' && estDemandeur) {
     contenu = <MesSignalements onNonConnecte={deconnexion} />;
   } else if (estAdmin) {

@@ -1,6 +1,7 @@
 package ma.ensakhouribga.smartcampus.reservation;
 
 import java.time.LocalDateTime;
+import ma.ensakhouribga.smartcampus.user.Role;
 
 public record ReservationResume(
         Long id,
@@ -11,13 +12,16 @@ public record ReservationResume(
         String demandeurPrenom,
         String demandeurNom,
         String demandeurEmail,
+        Role demandeurRole,
         LocalDateTime debut,
         LocalDateTime fin,
         String justification,
         StatutReservation statut,
         String raisonAnnulation,
         LocalDateTime creeLe,
+        LocalDateTime modifieLe,
         LocalDateTime annuleeLe,
+        String annulePar,
         String motifDecision,
         LocalDateTime decideLe,
         String decidePar) {
@@ -32,13 +36,16 @@ public record ReservationResume(
                 reservation.getDemandeur().getPrenom(),
                 reservation.getDemandeur().getNom(),
                 reservation.getDemandeur().getEmail(),
+                reservation.getDemandeur().getRole(),
                 reservation.getDebut(),
                 reservation.getFin(),
                 reservation.getJustification(),
                 reservation.getStatut(),
                 reservation.getRaisonAnnulation(),
                 reservation.getCreeLe(),
+                reservation.getModifieLe(),
                 reservation.getAnnuleeLe(),
+                nomComplet(reservation.getAnnulePar()),
                 reservation.getMotifDecision(),
                 reservation.getDecideLe(),
                 nomComplet(reservation.getDecidePar()));

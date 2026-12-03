@@ -79,6 +79,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByDemandeurIdOrderByCreeLeDesc(Long demandeurId);
 
+    List<Reservation> findAllByOrderByCreeLeDesc();
+
+    List<Reservation> findByEspaceIdAndStatutInAndDebutLessThanAndFinGreaterThanOrderByDebutAsc(
+            Long espaceId, List<StatutReservation> statuts, LocalDateTime finJournee, LocalDateTime debutJournee);
+
     Optional<Reservation> findByIdAndDemandeurId(Long id, Long demandeurId);
 
     List<Reservation> findByEspaceIdAndStatutOrderByDebutAsc(Long espaceId, StatutReservation statut);
