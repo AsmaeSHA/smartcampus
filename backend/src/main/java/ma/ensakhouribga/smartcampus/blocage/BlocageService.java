@@ -53,7 +53,7 @@ public class BlocageService {
                 demande.motif().trim());
         Blocage enregistre = blocages.saveAndFlush(blocage);
         for (Reservation reservation : reservationsAnnulees) {
-            reservation.annuler("salle bloquée");
+            reservation.annuler("salle bloquée", administrateur);
             notifications.notifier(
                     reservation.getDemandeur().getId(),
                     "Votre réservation a été annulée car la salle est bloquée.",

@@ -10,6 +10,8 @@ import AdminAnnonces from './AdminAnnonces.jsx';
 import Panneau from './Panneau.jsx';
 import ListeSignalementsAdmin from '../signalements/ListeSignalementsAdmin.jsx';
 import ReservationsAdmin from '../reservations/ReservationsAdmin.jsx';
+import TableauDeBord from './TableauDeBord.jsx';
+import StatistiquesReservations from './StatistiquesReservations.jsx';
 import './admin.css';
 import EnTete from '../layout/EnTete.jsx';
 
@@ -21,6 +23,8 @@ const TUILES = [
 ];
 
 const TITRES = {
+  'tableau-de-bord': 'Tableau de bord',
+  statistiques: 'Statistiques des réservations',
   comptes: 'Comptes',
   espaces: 'Espaces',
   reservations: 'Réservations',
@@ -29,13 +33,15 @@ const TITRES = {
 };
 
 const DESCRIPTIONS = {
+  'tableau-de-bord': 'Suivez en un coup d’œil les demandes, réservations, signalements et espaces en maintenance.',
+  statistiques: 'Analysez les réservations sur une période, par mois, espace et statut.',
   espaces: 'Créez, modifiez, mettez en maintenance ou archivez les espaces. Ouvrez une fiche pour traiter les demandes et les blocages.',
   reservations: 'Validez les demandes de tout le campus. Les autres demandes sur le même créneau sont refusées automatiquement.',
   annonces: 'Publiez une information pour tout le campus, ou seulement pour les étudiants ou les enseignants.',
   signalements: 'Suivez les problèmes signalés dans les salles et traitez-les jusqu’à leur fermeture.',
 };
 
-export default function AdminComptes({ emailConnecte, onglet }) {
+export default function AdminComptes({ emailConnecte, onglet, naviguer }) {
   const [comptes, setComptes] = useState([]);
   const [niveaux, setNiveaux] = useState([]);
   const [chargement, setChargement] = useState(true);
@@ -53,7 +59,7 @@ export default function AdminComptes({ emailConnecte, onglet }) {
   const [changementStatutId, setChangementStatutId] = useState(null);
 
   // L'onglet vient de l'adresse (navigation du haut), par exemple /accueil?onglet=espaces.
-  const ongletActif = onglet || 'comptes';
+  const ongletActif = onglet || 'tableau-de-bord';
 
   const charger = useCallback(async () => {
     setChargement(true);
@@ -325,6 +331,11 @@ export default function AdminComptes({ emailConnecte, onglet }) {
       />
 
       <div className="admin-contenu">
+        {ongletActif === 'tableau-de-bord' && (
+          <TableauDeBord naviguer={naviguer} />
+        )}
+        {ongletActif === 'statistiques' && <StatistiquesReservations />}
+
         {erreur && (
           <p role="alert" className="alerte alerte-erreur">
             {erreur}

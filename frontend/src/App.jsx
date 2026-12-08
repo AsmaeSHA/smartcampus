@@ -15,11 +15,11 @@ import Shell from './layout/Shell.jsx';
 import EnTete from './layout/EnTete.jsx';
 import Panneau from './admin/Panneau.jsx';
 
-const ONGLETS_ADMIN = ['comptes', 'espaces', 'reservations', 'annonces', 'signalements'];
+const ONGLETS_ADMIN = ['tableau-de-bord', 'statistiques', 'comptes', 'espaces', 'reservations', 'annonces', 'signalements'];
 
 function ongletDepuis(recherche) {
   const onglet = new URLSearchParams(recherche).get('onglet');
-  return ONGLETS_ADMIN.includes(onglet) ? onglet : 'comptes';
+  return ONGLETS_ADMIN.includes(onglet) ? onglet : 'tableau-de-bord';
 }
 
 /** Page publique : le plan du campus à gauche, le formulaire à droite. */
@@ -157,7 +157,12 @@ export default function App() {
   } else if (chemin === '/signalements' && estDemandeur) {
     contenu = <MesSignalements onNonConnecte={deconnexion} />;
   } else if (estAdmin) {
-    contenu = <AdminComptes key={onglet} onglet={onglet} emailConnecte={utilisateur.email} />;
+    contenu = <AdminComptes
+      key={onglet}
+      onglet={onglet}
+      emailConnecte={utilisateur.email}
+      naviguer={naviguer}
+    />;
   } else {
     const Accueil = utilisateur.role === 'ENSEIGNANT' ? AccueilEnseignant : AccueilEtudiant;
     contenu = <Accueil utilisateur={utilisateur} naviguer={naviguer} onChangerMotDePasse={ouvrirMotDePasse} />;

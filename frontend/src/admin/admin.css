@@ -233,6 +233,36 @@
   color: var(--texte-doux);
 }
 
+.tableau-de-bord {
+  grid-column: 1 / -1;
+}
+
+.tableau-de-bord-entete {
+  margin-bottom: 18px;
+}
+
+.tableau-de-bord-entete h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.tableau-de-bord-entete p {
+  margin: 6px 0 0;
+  color: var(--texte-doux);
+}
+
+.tableau-de-bord-tuile {
+  width: 100%;
+  min-height: 132px;
+}
+
+.tableau-de-bord-lien {
+  margin-top: 12px;
+  color: var(--emeraude);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 /* ---------- Messages ---------- */
 .alerte {
   margin: 0;
