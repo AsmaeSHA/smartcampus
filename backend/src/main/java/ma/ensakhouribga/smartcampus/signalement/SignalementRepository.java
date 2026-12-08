@@ -7,6 +7,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface SignalementRepository extends JpaRepository<Signalement, Long> {
 
+    long countByStatutIn(List<StatutSignalement> statuts);
+
     /** Les signalements d'un utilisateur, les plus récents en premier. */
     @Query("select s from Signalement s join fetch s.espace where s.signalePar.id = :utilisateurId order by s.creeLe desc")
     List<Signalement> findBySignaleParIdOrderByCreeLeDesc(@Param("utilisateurId") Long utilisateurId);

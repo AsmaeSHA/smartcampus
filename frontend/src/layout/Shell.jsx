@@ -21,6 +21,8 @@ const NAVIGATION = {
     { chemin: '/signalements', libelle: 'Mes signalements' },
   ],
   ADMINISTRATEUR: [
+    { chemin: '/accueil?onglet=tableau-de-bord', libelle: 'Tableau de bord', onglet: 'tableau-de-bord' },
+    { chemin: '/accueil?onglet=statistiques', libelle: 'Statistiques', onglet: 'statistiques' },
     { chemin: '/accueil?onglet=comptes', libelle: 'Comptes', onglet: 'comptes' },
     { chemin: '/accueil?onglet=espaces', libelle: 'Espaces', onglet: 'espaces' },
     { chemin: '/accueil?onglet=reservations', libelle: 'Réservations', onglet: 'reservations' },

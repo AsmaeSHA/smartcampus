@@ -1,0 +1,128 @@
+.statistiques-reservations {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 20px;
+}
+
+.statistiques-entete h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.statistiques-entete p {
+  margin: 6px 0 0;
+  color: #4a6156;
+}
+
+.statistiques-periode {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e7efea;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(4, 31, 23, 0.06), 0 8px 24px rgba(4, 31, 23, 0.07);
+}
+
+.statistiques-periode label {
+  display: grid;
+  gap: 6px;
+  color: #4a6156;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.statistiques-periode input {
+  min-height: 42px;
+  padding: 8px 10px;
+  color: #0f261d;
+  font: inherit;
+  border: 1px solid #d3e1d8;
+  border-radius: 7px;
+}
+
+.statistiques-periode button {
+  min-height: 42px;
+}
+
+.statistiques-taux {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e7efea;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(4, 31, 23, 0.06), 0 8px 24px rgba(4, 31, 23, 0.07);
+}
+
+.statistiques-taux span {
+  color: #4a6156;
+  font-size: 0.88rem;
+}
+
+.statistiques-taux strong {
+  color: #0b4331;
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.statistiques-taux small {
+  color: #4a6156;
+}
+
+.statistiques-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.statistiques-tableau {
+  min-width: 0;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e7efea;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(4, 31, 23, 0.06), 0 8px 24px rgba(4, 31, 23, 0.07);
+}
+
+.statistiques-tableau h3 {
+  margin: 0 0 14px;
+  color: #0b4331;
+  font-size: 1rem;
+}
+
+.statistiques-tableau-defilement {
+  overflow-x: auto;
+}
+
+.statistiques-tableau table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.statistiques-tableau th,
+.statistiques-tableau td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #e7efea;
+}
+
+.statistiques-tableau th {
+  color: #4a6156;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.statistiques-vide {
+  color: #4a6156;
+}
+
+@media (max-width: 760px) {
+  .statistiques-grille {
+    grid-template-columns: 1fr;
+  }
+}

@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EspaceRepository extends JpaRepository<Espace, Long> {
 
+    long countByStatut(StatutEspace statut);
+
     boolean existsByCode(String code);
 
     boolean existsByCodeAndIdNot(String code, Long id);
