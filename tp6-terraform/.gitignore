@@ -1,0 +1,30 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE et système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.env
+
+backend/.mvn/target/
+cookies.txt
+
+# Terraform (TP6)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
