@@ -8,7 +8,7 @@ pipeline {
     }
 
     environment {
-        TF_DIR = 'tp6-terraform/infra/terraform'
+        TF_DIR = 'infra/terraform'
         TF_IN_AUTOMATION = 'true'
     }
 

@@ -18,3 +18,14 @@ Thumbs.db
 
 backend/.mvn/target/
 cookies.txt
+
+
+# Terraform (TP6)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
