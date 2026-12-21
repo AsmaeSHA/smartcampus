@@ -23,7 +23,7 @@ Parce que le module ne contient alors aucune valeur propre à un usage précis :
 peut être appelé plusieurs fois (front, demo, ou un futur environnement) avec des noms et des ports
 différents, sans dupliquer ni modifier le module.
 
-## Étape 5 — Résultats attendus
+## Étape 5 — Résultats obtenus
 
 - `terraform plan -out=tfplan` : **Plan: 3 to add, 0 to change, 0 to destroy** (1 image + 2 conteneurs).
   Les identifiants Docker apparaissent en `(known after apply)`, ce qui est normal.
@@ -42,7 +42,8 @@ différents, sans dupliquer ni modifier le module.
   **remplacement** `-/+` (« forces replacement » sur `external`), soit
   **Plan: 1 to add, 0 to change, 1 to destroy**.
 - `module.front` et `docker_image.nginx` restent inchangés.
-- Après `apply`, un nouveau `terraform plan` affiche **No changes** : la configuration, l’état et
+- Après `apply`, `docker ps` montre un nouvel identifiant pour demo (port 8083) alors que front garde le sien.
+  Un nouveau `terraform plan` affiche **No changes** : la configuration, l’état et
   l’infrastructure réelle concordent (idempotence).
 
 ## Étape 6.2 — `-var="environment=test"` (plan non appliqué)
@@ -57,9 +58,11 @@ différents, sans dupliquer ni modifier le module.
 
 ## Étape 6.3 — Nettoyage
 
-`terraform plan -destroy` puis `terraform destroy` → **2 to destroy** (les deux conteneurs).
+`terraform plan -destroy` puis `terraform destroy` → **Destroy complete! Resources: 3 destroyed** (les deux conteneurs et l’image).
+Les conteneurs sont supprimés avant l’image, dans l’ordre inverse des dépendances.
 L’image `nginx:alpine` est retirée de l’état mais reste sur la machine grâce à `keep_locally = true`.
-`terraform state list` ne renvoie plus rien.
+`terraform state list` ne renvoie plus rien. Les conteneurs d’autres projets visibles dans `docker ps -a`
+ne sont pas touchés : ils ne figurent pas dans l’état de cette configuration.
 
 ## Étape 7 — Backend distant S3 (étude, non activé)
 
@@ -96,3 +99,18 @@ partiraient du même état ancien : la dernière écriture écraserait l’autre
 Règles ajoutées au `.gitignore` racine : `**/.terraform/`, `*.tfstate`, `*.tfstate.*`, `tfplan*`,
 `*.tfplan`, `*.tfvars`, `*.tfvars.json`, `crash.log`.
 À committer : les 8 fichiers `.tf`, `.terraform.lock.hcl` (généré par `terraform init`) et `.gitignore`.
+
+Les captures d’exécution (plan, apply, outputs, state list, docker ps, pages Web, modification,
+destruction) figurent dans le rapport PDF du TP.
+
+## Bonus — Contrôle Terraform dans Jenkins
+
+Deux stages ont été ajoutés au `Jenkinsfile` après le build du backend :
+
+- **Terraform Init** : `terraform init -input=false` dans `infra/terraform` ;
+- **Terraform Check** : `terraform fmt -check -recursive` puis `terraform validate`.
+
+`plan` et `apply` ne sont pas exécutés par Jenkins : le provider est configuré pour Docker Desktop
+sous Windows (`npipe`), alors que Jenkins tourne sous Linux (WSL). Les ajouter demanderait de changer
+l’hôte Docker, de donner à l’utilisateur `jenkins` l’accès à Docker et d’ajouter une validation
+humaine (`input`) avant `apply`.
