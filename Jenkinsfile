@@ -10,6 +10,7 @@ pipeline {
     environment {
         TF_DIR = 'infra/terraform'
         TF_IN_AUTOMATION = 'true'
+        ANSIBLE_DIR = 'infra/ansible'
     }
 
     stages {
@@ -55,6 +56,15 @@ pipeline {
                 dir("${TF_DIR}") {
                     sh 'terraform fmt -check -recursive'
                     sh 'terraform validate'
+                }
+            }
+        }
+
+        stage('Ansible Check') {
+            steps {
+                dir("${ANSIBLE_DIR}") {
+                    sh 'ansible-playbook site.yml --syntax-check'
+                    sh 'ansible-lint site.yml'
                 }
             }
         }
