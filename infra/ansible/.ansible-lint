@@ -1,0 +1,4 @@
+---
+# Noms de variables imposés par l'énoncé du TP (app_name, message_accueil, entete_serveur)
+skip_list:
+  - var-naming[no-role-prefix]
