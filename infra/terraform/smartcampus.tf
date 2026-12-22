@@ -26,8 +26,8 @@ variable "api_port" {
 locals {
   backend_dir  = "${path.module}/../../backend"
   frontend_dir = "${path.module}/../../frontend"
-  db_name     = "smartcampus"
-  db_user     = "smartcampus"
+  db_name      = "smartcampus"
+  db_user      = "smartcampus"
 }
 
 # Réseau privé : l'API joint la base par son nom de conteneur
@@ -125,12 +125,12 @@ resource "docker_image" "front" {
 
   # Reconstruit l'image quand le code du frontend change
   triggers = {
-       src = sha1(join("", [for f in setunion(
+    src = sha1(join("", [for f in setunion(
       fileset(local.frontend_dir, "src/**"),
       fileset(local.frontend_dir, "nginx/*"),
       ["index.html", "package.json", "package-lock.json", "Dockerfile"]
     ) : filesha1("${local.frontend_dir}/${f}")]))
-    }
+  }
 }
 
 resource "docker_container" "front" {
