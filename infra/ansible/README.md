@@ -1,35 +1,40 @@
-# Ansible — configuration des serveurs SmartCampus (TP 7)
+# Ansible — déploiement de SmartCampus (TP 7)
 
-Terraform (`noeuds/`) crée deux serveurs vierges, web1 et web2 (conteneurs Ubuntu + SSH).
-Ansible (`site.yml`, rôle `nginx`) les configure : Nginx, page d'accueil, configuration, secret chiffré avec Vault.
+Terraform (`terraform/`) crée deux serveurs vierges (conteneurs Ubuntu + SSH) et la base PostgreSQL.
+Ansible (`ansible/site.yml`) les configure : le rôle `backend` installe l'API Spring Boot,
+le rôle `frontend` installe Nginx et les pages React. Le mot de passe de la base est chiffré avec Vault.
 
-| Serveur | SSH | HTTP |
-|---|---|---|
-| web1 | 2221 | http://localhost:8091 |
-| web2 | 2222 | http://localhost:8092 |
-
-Les ports HTTP sont 8091/8092 pour ne pas gêner `infra/terraform` (8081, 8083, 8090, 8095).
+| Serveur | Groupe Ansible | SSH | Application |
+|---|---|---|---|
+| api | backend | 2231 | http://localhost:8295 |
+| front | frontend | 2232 | http://localhost:8290 |
 
 ## Lancer à la main (dans WSL)
 
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/smartcampus_tp -N ""        # une seule fois
-cp ~/.ssh/smartcampus_tp.pub noeuds/noeud/cle.pub              # si la clé a changé
+# Avant : construire le .jar et les pages React
+(cd backend && mvn -B clean package -DskipTests)
+(cd frontend && npm ci && npm run build)
 
-cd infra/ansible/noeuds
+ssh-keygen -t ed25519 -f ~/.ssh/smartcampus_tp -N ""            # une seule fois
+cp ~/.ssh/smartcampus_tp.pub infra/ansible/terraform/noeud/cle.pub
+
+cd infra/ansible/terraform
 terraform init && terraform apply
-mkdir -p ../inventaire && terraform output -raw inventaire > ../inventaire/hosts.ini
+terraform output -raw inventaire > ../ansible/inventaire/hosts.ini
 
-cd ..
+cd ../ansible
 ansible all -m ping
-ansible-playbook site.yml --ask-vault-pass
+ansible-playbook site.yml
 ```
 
-Nettoyage : `cd noeuds && terraform destroy`.
+Nettoyage : `cd infra/ansible/terraform && terraform destroy`.
 
 ## Dans Jenkins
 
-Le stage **Ansible Check** du `Jenkinsfile` vérifie le playbook (`--syntax-check` et `ansible-lint`) à chaque build,
-comme le stage Terraform Check le fait pour `infra/terraform`. Il ne crée ni ne modifie aucun serveur.
+- **App - Terraform Init / Fmt / Validate** : vérifient le code Terraform.
+- **App - Ansible Check** : `--syntax-check` et `ansible-lint` sur le playbook.
+- **App - Terraform Apply** (après confirmation) : crée les serveurs et écrit l'inventaire.
+- **App - Ansible Deploy** : déploie SmartCampus. Résultat : http://localhost:8290
 
-Non versionnés : `.vault_pass` (mot de passe Vault) et `inventaire/hosts.ini` (généré par Terraform).
+Non versionnés : le mot de passe Vault (`~/.smartcampus_vault_pass`) et `ansible/inventaire/hosts.ini` (généré par Terraform).

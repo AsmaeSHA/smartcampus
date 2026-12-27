@@ -8,9 +8,8 @@ pipeline {
 
     environment {
         TF_DIR         = 'infra/terraform'
-        ANSIBLE_DIR    = 'infra/ansible'
-        APP_TF_DIR         = 'infra/tp7-ansible/terraform'
-        APP_ANSIBLE_DIR    = 'infra/tp7-ansible/ansible'
+        APP_TF_DIR         = 'infra/ansible/terraform'
+        APP_ANSIBLE_DIR    = 'infra/ansible/ansible'
         TF_STATE       = "${JENKINS_HOME}/tfstate/smartcampus-tp7.tfstate"
         TF_IN_AUTOMATION = 'true'
     }
@@ -63,15 +62,6 @@ pipeline {
                 dir("${TF_DIR}") {
                     sh 'terraform fmt -check -recursive'
                     sh 'terraform validate'
-                }
-            }
-        }
-
-        stage('Ansible Check') {
-            steps {
-                dir("${ANSIBLE_DIR}") {
-                    sh 'ansible-playbook site.yml --syntax-check'
-                    sh 'ansible-lint site.yml'
                 }
             }
         }
