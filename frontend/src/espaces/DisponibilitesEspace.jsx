@@ -44,6 +44,8 @@ export default function DisponibilitesEspace({ espaceId, role, onNonConnecte }) 
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
   const [rechercheFaite, setRechercheFaite] = useState(false);
+  // R6 : toute demande contient une justification, aussi depuis la fiche de l'espace.
+  const [justification, setJustification] = useState('');
 
   function modifierPeriode(champ, valeur) {
     setPeriode((actuelle) => ({ ...actuelle, [champ]: valeur }));
@@ -83,6 +85,10 @@ export default function DisponibilitesEspace({ espaceId, role, onNonConnecte }) 
   async function demanderReservation() {
     setErreur('');
     setMessage('');
+    if (!justification.trim()) {
+      setErreur('Indiquez la justification de votre demande.');
+      return;
+    }
     setEnvoi(true);
     try {
       const reponse = await fetch('/api/reservations', {
@@ -93,6 +99,7 @@ export default function DisponibilitesEspace({ espaceId, role, onNonConnecte }) 
           espaceId: Number(espaceId),
           debut: periode.debut,
           fin: periode.fin,
+          justification: justification.trim(),
         }),
       });
       if (reponse.status === 401) {
@@ -101,6 +108,7 @@ export default function DisponibilitesEspace({ espaceId, role, onNonConnecte }) 
       }
       if (!reponse.ok) throw new Error(await erreurServeur(reponse));
       setMessage('Votre demande de réservation a été envoyée.');
+      setJustification('');
     } catch (e) {
       setErreur(e.message || 'Impossible d’envoyer la demande de réservation.');
     } finally {
@@ -159,14 +167,26 @@ export default function DisponibilitesEspace({ espaceId, role, onNonConnecte }) 
       )}
 
       {peutDemander && (
-        <button
-          type="button"
-          className="bouton-menthe"
-          disabled={envoi || !periode.debut || !periode.fin || new Date(periode.debut) >= new Date(periode.fin)}
-          onClick={demanderReservation}
-        >
-          {envoi ? 'Envoi…' : 'Demander cette période'}
-        </button>
+        <>
+          <label className="fiche-blocages-motif">
+            Justification
+            <textarea
+              rows={2}
+              maxLength={1000}
+              value={justification}
+              onChange={(event) => setJustification(event.target.value)}
+              placeholder="Ex. séance de révision, réunion de club…"
+            />
+          </label>
+          <button
+            type="button"
+            className="bouton-menthe"
+            disabled={envoi || !periode.debut || !periode.fin || new Date(periode.debut) >= new Date(periode.fin)}
+            onClick={demanderReservation}
+          >
+            {envoi ? 'Envoi…' : 'Demander cette période'}
+          </button>
+        </>
       )}
     </section>
   );

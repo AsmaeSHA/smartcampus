@@ -91,7 +91,7 @@ Depuis la racine du dépôt :
 docker compose up --build -d
 ```
 
-- API : http://localhost:8090
+- API : http://localhost:8095 (contrôle : http://localhost:8095/actuator/health)
 - PostgreSQL : `localhost:5433` (base, utilisateur et mot de passe : `smartcampus`)
 - Le profil `dev` est actif : les comptes et les données de test sont créés au premier démarrage.
 
@@ -112,8 +112,10 @@ npm install
 npm run dev
 ```
 
-Ouvrir http://localhost:5173. Les appels `/api` sont redirigés vers http://localhost:8090.
-Pour un autre port, définir `VITE_API_PROXY_TARGET` avant `npm run dev`.
+Ouvrir http://localhost:5173. Les appels `/api` sont redirigés vers http://localhost:8081
+(backend lancé avec Maven). Avec l'API de Docker Compose, définir le port 8095 avant `npm run dev` :
+`VITE_API_PROXY_TARGET=http://localhost:8095 npm run dev`
+(PowerShell : `$env:VITE_API_PROXY_TARGET="http://localhost:8095"; npm run dev`).
 
 ### 4. Lancer les tests du backend
 Depuis le dossier `backend`, avec la même commande Docker qu'à l'étape 1 en remplaçant

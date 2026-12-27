@@ -27,6 +27,9 @@ services:
       SPRING_DATASOURCE_USERNAME: smartcampus
       SPRING_DATASOURCE_PASSWORD: smartcampus
       SPRING_PROFILES_ACTIVE: dev
+      # L'application écoute sur 8081 par défaut ; dans le conteneur elle doit écouter sur 8080
+      # (port publié 8095:8080 et contrôle de santé du Dockerfile).
+      SERVER_PORT: "8080"
     depends_on:
       postgres:
         condition: service_healthy
