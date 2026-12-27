@@ -1,0 +1,8 @@
+%{ for nom, n in noeuds ~}
+[${n.groupe}]
+${nom} ansible_host=127.0.0.1 ansible_port=${n.ssh}
+
+%{ endfor ~}
+[all:vars]
+db_host=${db_host}
+api_host=${api_host}

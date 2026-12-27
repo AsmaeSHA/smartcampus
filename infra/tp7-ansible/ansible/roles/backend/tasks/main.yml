@@ -1,0 +1,70 @@
+---
+- name: Installer Java 17
+  ansible.builtin.apt:
+    name: openjdk-17-jre-headless
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Creer le compte de service
+  ansible.builtin.user:
+    name: smartcampus
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Creer les dossiers de l'application
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /opt/smartcampus
+    - /etc/smartcampus
+
+- name: Creer le fichier de log
+  ansible.builtin.file:
+    path: /var/log/smartcampus.log
+    state: touch
+    owner: smartcampus
+    mode: "0640"
+    access_time: preserve
+    modification_time: preserve
+
+- name: Copier le .jar
+  ansible.builtin.copy:
+    src: "{{ backend_jar }}"
+    dest: /opt/smartcampus/app.jar
+    mode: "0644"
+  notify: Redemarrer le backend
+
+- name: Deployer la configuration et les secrets
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: /etc/smartcampus/app.env
+    mode: "0600"
+  no_log: true
+  notify: Redemarrer le backend
+
+- name: Deployer le script de service
+  ansible.builtin.template:
+    src: smartcampus.init.j2
+    dest: /etc/init.d/smartcampus
+    mode: "0755"
+  notify: Redemarrer le backend
+
+- name: Demarrer le backend
+  ansible.builtin.service:
+    name: smartcampus
+    state: started
+
+- name: Appliquer les redemarrages en attente
+  ansible.builtin.meta: flush_handlers
+
+- name: Attendre que l'API reponde
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ backend_port }}/actuator/health"
+  register: backend_health
+  until: backend_health.status == 200
+  retries: 30
+  delay: 5

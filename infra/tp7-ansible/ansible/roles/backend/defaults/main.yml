@@ -1,0 +1,3 @@
+---
+backend_jar: "{{ lookup('ansible.builtin.fileglob', playbook_dir ~ '/../../../backend/target/*.jar') }}"
+backend_port: 8080
