@@ -1,0 +1,24 @@
+---
+- name: Verifier les fichiers construits
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Le .jar et le build React doivent exister
+      ansible.builtin.assert:
+        that:
+          - query('ansible.builtin.fileglob', playbook_dir ~ '/../../../backend/target/*.jar') | length == 1
+          - (playbook_dir ~ '/../../../frontend/dist/index.html') is file
+        fail_msg: Construire d'abord le backend (mvn package) et le frontend (npm run build)
+
+- name: Configurer le backend SmartCampus
+  hosts: backend
+  become: true
+  roles:
+    - backend
+
+- name: Configurer le frontend SmartCampus
+  hosts: frontend
+  become: true
+  roles:
+    - frontend

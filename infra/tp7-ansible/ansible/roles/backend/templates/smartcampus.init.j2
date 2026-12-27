@@ -1,0 +1,33 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          smartcampus
+# Required-Start:    $network
+# Required-Stop:     $network
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Backend Spring Boot SmartCampus
+### END INIT INFO
+# Un conteneur n'a pas systemd : script de service classique
+
+PIDFILE=/run/smartcampus.pid
+
+start() {
+    set -a
+    . /etc/smartcampus/app.env
+    set +a
+    start-stop-daemon --start --oknodo --background --make-pidfile --pidfile "$PIDFILE" \
+        --chuid smartcampus --output /var/log/smartcampus.log \
+        --startas /usr/bin/java -- -jar /opt/smartcampus/app.jar
+}
+
+stop() {
+    start-stop-daemon --stop --oknodo --retry 30 --remove-pidfile --pidfile "$PIDFILE"
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop && start ;;
+    status) start-stop-daemon --status --pidfile "$PIDFILE" ;;
+    *) echo "Usage: $0 {start|stop|restart|status}"; exit 2 ;;
+esac

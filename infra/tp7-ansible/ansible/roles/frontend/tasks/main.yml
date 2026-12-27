@@ -1,0 +1,49 @@
+---
+- name: Installer Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Creer le dossier du site
+  ansible.builtin.file:
+    path: "{{ frontend_root }}"
+    state: directory
+    mode: "0755"
+
+- name: Copier le build React
+  ansible.builtin.copy:
+    src: "{{ frontend_dist }}"
+    dest: "{{ frontend_root }}/"
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Desactiver le site par defaut
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Recharger Nginx
+
+- name: Deployer la configuration du site
+  ansible.builtin.template:
+    src: smartcampus.conf.j2
+    dest: /etc/nginx/sites-enabled/smartcampus.conf
+    mode: "0644"
+  notify: Recharger Nginx
+
+- name: Demarrer Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+
+- name: Appliquer les rechargements en attente
+  ansible.builtin.meta: flush_handlers
+
+- name: Verifier que la page d'accueil repond
+  ansible.builtin.uri:
+    url: http://127.0.0.1/
+  register: frontend_page
+  until: frontend_page.status == 200
+  retries: 5
+  delay: 2
