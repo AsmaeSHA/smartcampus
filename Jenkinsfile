@@ -7,8 +7,10 @@ pipeline {
     }
 
     environment {
-        TF_DIR         = 'infra/tp7-ansible/terraform'
-        ANSIBLE_DIR    = 'infra/tp7-ansible/ansible'
+        TF_DIR         = 'infra/terraform'
+        ANSIBLE_DIR    = 'infra/ansible'
+        APP_TF_DIR         = 'infra/tp7-ansible/terraform'
+        APP_ANSIBLE_DIR    = 'infra/tp7-ansible/ansible'
         TF_STATE       = "${JENKINS_HOME}/tfstate/smartcampus-tp7.tfstate"
         TF_IN_AUTOMATION = 'true'
     }
@@ -56,17 +58,10 @@ pipeline {
             }
         }
 
-        stage('Terraform Fmt') {
+        stage('Terraform Check') {
             steps {
                 dir("${TF_DIR}") {
-                    sh 'terraform fmt -check -recursive -diff'
-                }
-            }
-        }
-
-        stage('Terraform Validate') {
-            steps {
-                dir("${TF_DIR}") {
+                    sh 'terraform fmt -check -recursive'
                     sh 'terraform validate'
                 }
             }
@@ -74,8 +69,41 @@ pipeline {
 
         stage('Ansible Check') {
             steps {
+                dir("${ANSIBLE_DIR}") {
+                    sh 'ansible-playbook site.yml --syntax-check'
+                    sh 'ansible-lint site.yml'
+                }
+            }
+        }
+
+        stage('App - Terraform Init') {
+            steps {
+                dir("${APP_TF_DIR}") {
+                    sh 'terraform init -input=false'
+                }
+            }
+        }
+
+        stage('App - Terraform Fmt') {
+            steps {
+                dir("${APP_TF_DIR}") {
+                    sh 'terraform fmt -check -recursive -diff'
+                }
+            }
+        }
+
+        stage('App - Terraform Validate') {
+            steps {
+                dir("${APP_TF_DIR}") {
+                    sh 'terraform validate'
+                }
+            }
+        }
+
+        stage('App - Ansible Check') {
+            steps {
                 withCredentials([file(credentialsId: 'vault-pass', variable: 'ANSIBLE_VAULT_PASSWORD_FILE')]) {
-                    dir("${ANSIBLE_DIR}") {
+                    dir("${APP_ANSIBLE_DIR}") {
                         sh 'ANSIBLE_CONFIG=$PWD/ansible.cfg ansible-playbook site.yml --syntax-check'
                         sh 'ANSIBLE_CONFIG=$PWD/ansible.cfg ansible-lint site.yml'
                     }
@@ -83,7 +111,7 @@ pipeline {
             }
         }
 
-        stage('Terraform Apply') {
+        stage('App - Terraform Apply') {
             input {
                 message 'Appliquer le déploiement ?'
             }
@@ -93,14 +121,14 @@ pipeline {
                     file(credentialsId: 'vault-pass', variable: 'ANSIBLE_VAULT_PASSWORD_FILE')
                 ]) {
                     // La cle publique est deduite de la cle privee stockee dans Jenkins
-                    sh 'ssh-keygen -y -f "$SSH_KEY" > "$TF_DIR/noeud/cle.pub"'
+                    sh 'ssh-keygen -y -f "$SSH_KEY" > "$APP_TF_DIR/noeud/cle.pub"'
                     // Le mot de passe de la base vient du Vault : une seule source
                     sh '''
                         set +x
-                        export TF_VAR_db_password="$(ansible-vault view "$ANSIBLE_DIR/group_vars/all/vault.yml" | sed -n 's/^vault_db_password: *//p')"
+                        export TF_VAR_db_password="$(ansible-vault view "$APP_ANSIBLE_DIR/group_vars/all/vault.yml" | sed -n 's/^vault_db_password: *//p')"
                         test -n "$TF_VAR_db_password"
                         mkdir -p "$(dirname "$TF_STATE")"
-                        cd "$TF_DIR"
+                        cd "$APP_TF_DIR"
                         terraform apply -input=false -auto-approve -state="$TF_STATE"
                         terraform output -state="$TF_STATE" -raw inventaire > "../ansible/inventaire/hosts.ini"
                     '''
@@ -108,13 +136,13 @@ pipeline {
             }
         }
 
-        stage('Ansible Deploy') {
+        stage('App - Ansible Deploy') {
             steps {
                 withCredentials([
                     sshUserPrivateKey(credentialsId: 'smartcampus-ssh', keyFileVariable: 'ANSIBLE_PRIVATE_KEY_FILE'),
                     file(credentialsId: 'vault-pass', variable: 'ANSIBLE_VAULT_PASSWORD_FILE')
                 ]) {
-                    dir("${ANSIBLE_DIR}") {
+                    dir("${APP_ANSIBLE_DIR}") {
                         sh 'ANSIBLE_CONFIG=$PWD/ansible.cfg ansible-playbook site.yml'
                     }
                 }
