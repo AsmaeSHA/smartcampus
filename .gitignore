@@ -32,4 +32,4 @@ crash.log
 
 # Ansible (TP7)
 infra/ansible/.vault_pass
-infra/ansible/inventaire/
+infra/ansible/ansible/inventaire/hosts.ini
